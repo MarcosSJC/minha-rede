@@ -28,6 +28,7 @@ internal sealed class Vigilante
   internal Roteador Roteador { get; }
   internal Decos Decos { get; }
   private LeituraDecos? _ligacoes;
+  private DateTime _quandoLigacoes;
   private DateTime _tentouDecos;
   private volatile bool _chegouAlguem;
   private readonly Copia _copia;
@@ -117,7 +118,7 @@ internal sealed class Vigilante
   {
     lock (_trava)
     {
-      _ligacoes = r;
+      (_ligacoes, _quandoLigacoes) = (r, DateTime.Now);
       foreach (var (mac, l) in r.Clientes)
         if (_vigia.Achar (mac) is { } f)
           f.UltimaLigacao = new (NomeDoDeco (l.DecoMac), l.Cabo, l.Banda, l.Visitas, DateTime.Now);
@@ -323,6 +324,7 @@ internal sealed class Vigilante
     {
       if (_situacao == "falhou") _vigia.Registrar (DateTime.Now, "Voltei a verificar a rede");
       if (_vigia.Dados.Fichas.Count == 0 && _copia.Ler (roteador) is { } c) _vigia.Recuperar (c, DateTime.Now);
+      if (_ligacoes is { } lig && DateTime.Now - _quandoLigacoes < TimeSpan.FromMinutes (5)) _vigia.SomarDecos (macs, [.. lig.Clientes.Keys]);
       var novos = _vigia.Presenca (macs, meus, roteador, DateTime.Now);
       _lerRoteador |= novos.Count > 0;
       // Entrou agora (novo ou de volta): lê os Decos já.
@@ -626,11 +628,11 @@ internal sealed class Vigilante
             ip = x.s.Ip, nome = RegrasInternet.NomeDe (x.s, _vigia.Dados.Saidas), meu = x.s.Nome is not null || _wan?.Links.Any (w => RegrasWan.Operadora (w, _vigia.Dados.Saidas, _wan.Links) == RegrasInternet.NomeDe (x.s, _vigia.Dados.Saidas)) == true, estado = x.s.Estado, parte = x.u.Parte, ms = x.u.Ms,
             ultimaOk = x.s.UltimaOk, quedas = x.s.Quedas.AsEnumerable ().Reverse ().Take (100)
           }) },
-        pessoas = _vigia.Pessoas (DateTime.Now), copia = new { quando = _copia.Quando, quantos = _copia.Quantos, erro = _copia.Erro },
+        pessoas = _vigia.Pessoas (), copia = new { quando = _copia.Quando, quantos = _copia.Quantos, erro = _copia.Erro },
         eventos = _historico.Select (e => new { hora = e.Hora, texto = e.Texto }),
         fichas = fs.Select (f => new
         {
-          id = f.Id, n = f.Nome ?? numero.GetValueOrDefault (f.Id) ?? f.NomeVisivel, t = f.TipoVisivel, st = f.Estado.ToString (), on = f.Presente, quieto = f.Quieto (DateTime.Now),
+          id = f.Id, n = f.Nome ?? numero.GetValueOrDefault (f.Id) ?? f.NomeVisivel, t = f.TipoVisivel, st = f.Estado.ToString (), on = f.Presente,
           eu = f.Palpite?.Acho == "este computador", s = f.Palpite?.Sub, acho = f.Palpite?.Acho, pq = f.Palpite?.Porque, c = f.Palpite?.Certeza ?? 0,
           dono = f.Dono, comodo = f.Comodo, prim = f.Primeira, ult = f.Ultima, ip = f.Ip, macs = f.Macs,
           fab = Identificacao.Fabricante (f.Macs[0]) ?? (Identificacao.Privado (f.Macs[0]) ? "endereço privado" : "desconhecido"), mesmo = f.MesmoQue,

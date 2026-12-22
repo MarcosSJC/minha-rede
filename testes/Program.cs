@@ -51,15 +51,18 @@ Ok ("sair e voltar não repete aviso", v.Avisos (t0.AddMinutes (50)).Count == 0 
 
 v = Pronto ();
 v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (40)); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (41));
-Ok ("celular calado 41 min: ainda em casa, sem resposta", v.Achar (CEL)!.Presente && v.Achar (CEL)!.Quieto (t0.AddMinutes (41)) && !v.Eventos.Any (e => e.Texto.Contains ("saiu")));
-v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (150));
-Ok ("celular calado 2h30: ainda não saiu", v.Achar (CEL)!.Presente);
-v.Presenca (M (R, TV, PC, CEL), eu, R, t0.AddMinutes (160));
-Ok ("celular volta do sono: sem evento, não está mais quieto", !v.Eventos.Any (e => e.Texto.Contains ("apareceu")) && !v.Achar (CEL)!.Quieto (t0.AddMinutes (160)));
-v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (300)); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (341));
-Ok ("celular calado mais de 3 h: saiu, com a hora da última resposta", !v.Achar (CEL)!.Presente && v.Eventos.Any (e => e.Texto.Contains ("saiu (última resposta às 12h40)")));
-var vr = new Vigia (Pronto ().Dados); vr.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (100));
-Ok ("ao abrir o app, celular calado há menos de 3 h continua em casa", vr.Achar (CEL)!.Presente);
+Ok ("celular calado mais de meia hora: saiu, com a hora da última resposta", !v.Achar (CEL)!.Presente && v.Eventos.Any (e => e.Texto.Contains ("saiu (última resposta às 10h00)")));
+v = Pronto ();
+foreach (var min in new[] { 20, 40, 41, 150 })
+{
+  var soma = M (R, TV, PC); v.SomarDecos (soma, [CEL, TV]);
+  v.Presenca (soma, eu, R, t0.AddMinutes (min));
+}
+Ok ("celular dormindo que o Deco ainda vê: continua conectado", v.Achar (CEL)!.Presente && !v.Eventos.Any (e => e.Texto.Contains ("saiu")));
+var soTv = M (R, PC); v.SomarDecos (soTv, [TV, "AA-AA-AA-AA-AA-01"]);
+Ok ("o Deco só vale para celular e relógio já conhecidos", soTv.Count == 2);
+var vr = new Vigia (Pronto ().Dados); vr.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (25));
+Ok ("ao abrir o app, celular calado há menos de meia hora continua em casa", vr.Achar (CEL)!.Presente);
 
 v = Pronto ();
 for (var i = 1; i <= 4; i++) v.Presenca (M (R, PC), eu, R, t0.AddMinutes (i));
@@ -206,12 +209,10 @@ using (var bal = System.Text.Json.JsonDocument.Parse ("""{ "id":1, "result":{ "u
 // Pessoas
 Ficha F (string dono, string tipo, string nome, bool on, Estado e = Estado.Meu, int min = 0) => new () { Macs = [Guid.NewGuid ().ToString ()], Dono = dono, Tipo = tipo, Nome = nome, Presente = on, Estado = e, Ultima = t0.AddMinutes (min) };
 var dp = new Dados { Fichas = [F ("Ana", "celular", "S22", false, min: 5), F ("ana ", "tv", "TV", true), F ("Ana", "celular", "iPad", true), F ("Bia", "celular", "M54", true), F ("Zé", "celular", "iPhone", false, Estado.Visita), F ("Léo", "celular", "S23", true, Estado.Visita), F ("Rui", "celular", "X", true, Estado.NaoConheco)] };
-var vq = new Vigia (dp); var pe = vq.Pessoas (DateTime.Now);
+var vq = new Vigia (dp); var pe = vq.Pessoas ();
 Ok ("pessoas: TV e iPad não contam; visita só presente", pe.Select (p => (p.Nome, p.EmCasa, p.Visita)).SequenceEqual ([("Ana", false, false), ("Bia", true, false), ("Léo", true, true)]) && pe[0].Visto == t0.AddMinutes (5));
-dp.Fichas[2].ContaPessoa = true; dp.Fichas[3].ContaPessoa = false; pe = vq.Pessoas (DateTime.Now);
+dp.Fichas[2].ContaPessoa = true; dp.Fichas[3].ContaPessoa = false; pe = vq.Pessoas ();
 Ok ("pessoas: respeita o que você marcou", pe[0].EmCasa && pe.All (p => p.Nome != "Bia"));
-pe = vq.Pessoas (t0.AddMinutes (45));
-Ok ("pessoas: celular calado vira \"em casa?\"", pe[0] is { EmCasa: true, Quieto: true } && !vq.Pessoas (t0.AddMinutes (10))[0].Quieto);
 
 // Cópia
 var pc = Path.Combine (Path.GetTempPath (), "minharede-copia-" + Guid.NewGuid ().ToString ("N"));

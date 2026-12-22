@@ -48,8 +48,6 @@ internal sealed class Ficha
   [JsonIgnore] public bool DeRede => TipoVisivel is "roteador" or "deco";
   /// <summary>Celular e relógio dormem: ficam conectados sem responder por bastante tempo.</summary>
   [JsonIgnore] public bool Dorme => TipoVisivel is "celular" or "relogio";
-  /// <summary>Calado há mais de meia hora, mas ainda não dá para dizer que saiu.</summary>
-  internal bool Quieto (DateTime agora) => Presente && Dorme && agora - Ultima >= Vigia.EsperaMovel;
 }
 
 internal sealed record UltimaLigacao (string? Deco, bool Cabo, string? Banda, bool Visitas, DateTime Quando);
@@ -94,15 +92,13 @@ internal sealed record Evento (DateTime Hora, string Texto);
 
 internal sealed record Aviso (string Titulo, string Texto);
 
-internal sealed record Pessoa (string Nome, bool EmCasa, bool Visita, DateTime Visto, bool Quieto = false);
+internal sealed record Pessoa (string Nome, bool EmCasa, bool Visita, DateTime Visto);
 
 /// <summary>Regras: quem é novo, quem saiu, quando avisar. Não toca na rede, por isso dá para testar.</summary>
 internal sealed class Vigia (Dados dados)
 {
   private const int FaltasFixo = 5;
   internal static readonly TimeSpan EsperaMovel = TimeSpan.FromMinutes (30);
-  /// <summary>Celular calado: só depois disso o app afirma que saiu. Antes, é "sem resposta, dormindo?".</summary>
-  internal static readonly TimeSpan EsperaDormindo = TimeSpan.FromHours (3);
   /// <summary>Com alarme ligado, o app conclui mais cedo que o aparelho saiu.</summary>
   private static readonly TimeSpan EsperaAlarme = TimeSpan.FromMinutes (3);
 
@@ -118,6 +114,13 @@ internal sealed class Vigia (Dados dados)
 
   internal Ficha? Achar (string mac) => dados.Fichas.Find (f => f.Macs.Contains (mac));
 
+  /// <summary>Celular ou relógio dormindo não responde, mas o Deco ainda o vê no Wi-Fi: conta como presente.</summary>
+  internal void SomarDecos (Dictionary<string, string> macs, IReadOnlyCollection<string> noDeco)
+  {
+    foreach (var f in dados.Fichas.Where (f => f.Dorme && !f.Macs.Any (macs.ContainsKey)))
+      if (f.Macs.LastOrDefault (noDeco.Contains) is { } m) macs[m] = f.Ip;
+  }
+
   /// <summary>Uma varredura válida (o roteador respondeu). Devolve os MACs que nunca tinham aparecido.</summary>
   internal List<string> Presenca (Dictionary<string, string> macs, HashSet<string> destePc, string roteador, DateTime agora)
   {
@@ -125,7 +128,7 @@ internal sealed class Vigia (Dados dados)
     var vistas = new HashSet<Ficha> ();
     // O programa ficou fechado: o que mudou nesse tempo não vira uma chuva de "apareceu" e "sem resposta".
     if (_primeiroCiclo)
-      foreach (var f in dados.Fichas.Where (f => agora - f.Ultima > (f.Dorme ? EsperaDormindo : EsperaMovel))) f.Presente = false;
+      foreach (var f in dados.Fichas.Where (f => agora - f.Ultima > EsperaMovel)) f.Presente = false;
     foreach (var (mac, ip) in macs.OrderBy (m => m.Value.Length).ThenBy (m => m.Value, StringComparer.Ordinal))
     {
       var meu = destePc.Contains (mac);
@@ -159,7 +162,7 @@ internal sealed class Vigia (Dados dados)
     {
       f.Faltas++;
       var movel = f.TipoVisivel is "celular" or "relogio" or "notebook" or "outro" || f.Palpite is null;
-      if (f.AlarmeEntrar || f.AlarmeSair ? f.Faltas > 1 && agora - f.Ultima >= EsperaAlarme : movel ? f.Faltas > 1 && agora - f.Ultima >= (f.Dorme ? EsperaDormindo : EsperaMovel) : f.Faltas >= FaltasFixo)
+      if (f.AlarmeEntrar || f.AlarmeSair ? f.Faltas > 1 && agora - f.Ultima >= EsperaAlarme : movel ? f.Faltas > 1 && agora - f.Ultima >= EsperaMovel : f.Faltas >= FaltasFixo)
       {
         f.Presente = false;
         Registrar (agora, $"{f.NomeVisivel} saiu (última resposta {Quando (f.Ultima, agora)}{Onde (f)})");
@@ -242,11 +245,10 @@ internal sealed class Vigia (Dados dados)
   }
 
   /// <summary>Quem está em casa, pelo celular de cada um. Visita só aparece enquanto está presente.</summary>
-  internal List<Pessoa> Pessoas (DateTime agora) => dados.Fichas
+  internal List<Pessoa> Pessoas () => dados.Fichas
       .Where (f => f.Conta && f.Estado is Estado.Meu or Estado.Visita && !string.IsNullOrWhiteSpace (f.Dono))
       .GroupBy (f => f.Dono!.Trim (), StringComparer.CurrentCultureIgnoreCase)
-      .Select (g => new Pessoa (g.Key, g.Any (f => f.Presente), g.All (f => f.Estado == Estado.Visita), g.Max (f => f.Ultima),
-          g.Any (f => f.Presente) && g.Where (f => f.Presente).All (f => f.Quieto (agora))))
+      .Select (g => new Pessoa (g.Key, g.Any (f => f.Presente), g.All (f => f.Estado == Estado.Visita), g.Max (f => f.Ultima)))
       .Where (p => p.EmCasa || !p.Visita)
       .OrderBy (p => p.Visita).ThenBy (p => p.Nome, StringComparer.CurrentCultureIgnoreCase).ToList ();
 
