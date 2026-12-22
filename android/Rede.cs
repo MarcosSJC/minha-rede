@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Net;
-using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using Android.Content;
 using ConnectivityManager = Android.Net.ConnectivityManager;
@@ -94,17 +93,35 @@ internal static class Rede
     catch (Exception e) when (e is AggregateException or SocketException) { return e.InnerException is SocketException { SocketErrorCode: SocketError.ConnectionRefused }; }
   }
 
+  /// <summary>Ping pelo Java do próprio Android: o Ping do .NET derruba o app quando muitos rodam juntos.</summary>
   internal static bool Ping (IPAddress ip, int ms = 900)
+  {
+    try { return Java.Net.InetAddress.GetByAddress (ip.GetAddressBytes ())!.IsReachable (ms); }
+    catch (Java.Lang.Exception) { return false; }
+  }
+
+  /// <summary>Usa o "ping" do sistema: só ele deixa o pacote morrer no segundo salto e contar por onde passou.</summary>
+  internal static Sonda Sondar (IPAddress a, IPAddress roteador)
+  {
+    string? saida = null;
+    for (var i = 0; i < 2 && saida is null; i++)
+      if (System.Text.RegularExpressions.Regex.Match (Comando ("-c", "1", "-W", "2", "-t", "2", a.ToString ()), @"From (\d+\.\d+\.\d+\.\d+)") is { Success: true } m && m.Groups[1].Value != roteador.ToString ())
+        saida = m.Groups[1].Value;
+    var f = System.Text.RegularExpressions.Regex.Match (Comando ("-c", "1", "-W", "2", a.ToString ()), @"time=([\d.]+)");
+    return new Sonda (a.ToString (), saida, f.Success, f.Success ? (int)double.Parse (f.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : null);
+  }
+
+  private static string Comando (params string[] args)
   {
     try
     {
-      using var p = new Ping ();
-      return p.Send (ip, ms).Status == IPStatus.Success;
+      var p = new Java.Lang.ProcessBuilder (["/system/bin/ping", .. args]).RedirectErrorStream (true)!.Start ()!;
+      using var r = new StreamReader (p.InputStream!);
+      var t = r.ReadToEnd ();
+      p.WaitFor ();
+      return t;
     }
-    catch (Exception e) when (e is PingException or InvalidOperationException or PlatformNotSupportedException)
-    {
-      return false;
-    }
+    catch (Exception) { return ""; }
   }
 
   internal static (Dictionary<string, string> Macs, List<string> SemMac) Varrer (Placa p)
@@ -112,7 +129,7 @@ internal static class Rede
     var macs = new ConcurrentDictionary<string, string> ();
     var semMac = new ConcurrentBag<string> ();
     var eu = p.Ip.ToString ();
-    EmParalelo (Enumerable.Range (0, (int)(p.Fim - p.Inicio + 1)).Select (i => Ip (p.Inicio + (uint)i)).Where (ip => ip.ToString () != eu), 64, ip =>
+    EmParalelo (Enumerable.Range (0, (int)(p.Fim - p.Inicio + 1)).Select (i => Ip (p.Inicio + (uint)i)).Where (ip => ip.ToString () != eu), 32, ip =>
     {
       if (!Responde (ip)) return;
       if (Tabela.TryGetValue (ip.ToString (), out var mac)) macs[mac] = ip.ToString ();
@@ -132,7 +149,7 @@ internal static class Rede
     {
       while (fila.TryDequeue (out var x))
         try { faz (x); } catch (Exception) { /* um aparelho com resposta estranha não derruba a varredura */ }
-    }, 256 * 1024) { IsBackground = true }).ToList ();
+    }) { IsBackground = true }).ToList (); // no Android, pilha pequena derruba o app
     ts.ForEach (t => t.Start ());
     ts.ForEach (t => t.Join ());
   }

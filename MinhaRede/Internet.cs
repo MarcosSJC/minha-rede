@@ -233,6 +233,9 @@ internal static class Internet
   /// </summary>
   private static Sonda Sondar (IPAddress a, IPAddress roteador)
   {
+#if ANDROID
+    return Rede.Sondar (a, roteador);
+#else
     using var p = new Ping ();
     string? saida = null;
     try
@@ -245,6 +248,7 @@ internal static class Internet
       return new Sonda (a.ToString (), saida, f.Status == IPStatus.Success, f.Status == IPStatus.Success ? (int)f.RoundtripTime : null);
     }
     catch (PingException) { return new Sonda (a.ToString (), saida, false, null); }
+#endif
   }
 
   private static bool Conecta (IPAddress a)

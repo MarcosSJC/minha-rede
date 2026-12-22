@@ -37,11 +37,14 @@ public sealed class Atividade : Activity
     Window.SetNavigationBarColor (Color.ParseColor ("#F3F7FC"));
 
     var fundo = new FrameLayout (this);
-    fundo.SetBackgroundColor (Color.ParseColor ("#3700B3"));
+    fundo.SetBackgroundColor (Color.ParseColor ("#F3F7FC"));
+    var faixa = new View (this);
+    faixa.SetBackgroundColor (Color.ParseColor ("#3700B3"));
     _tela = new WebView (this);
     _tela.SetBackgroundColor (Color.ParseColor ("#F3F7FC"));
     fundo.AddView (_tela, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
-    fundo.SetOnApplyWindowInsetsListener (new Margens ());
+    fundo.AddView (faixa, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, 0));
+    fundo.SetOnApplyWindowInsetsListener (new Margens (faixa));
     SetContentView (fundo);
 
     var s = _tela.Settings;
@@ -100,12 +103,15 @@ public sealed class Atividade : Activity
     }));
   }
 
-  private sealed class Margens : Java.Lang.Object, View.IOnApplyWindowInsetsListener
+  /// <summary>A tela fica entre a barra de cima (roxa, com o relógio) e a de baixo (clara).</summary>
+  private sealed class Margens (View faixa) : Java.Lang.Object, View.IOnApplyWindowInsetsListener
   {
     public WindowInsets OnApplyWindowInsets (View v, WindowInsets i)
     {
       var b = i.GetInsets (WindowInsets.Type.SystemBars () | WindowInsets.Type.DisplayCutout ());
       v.SetPadding (b.Left, b.Top, b.Right, b.Bottom);
+      faixa.LayoutParameters = new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, b.Top);
+      faixa.TranslationY = -b.Top;
       return WindowInsets.Consumed!;
     }
   }
