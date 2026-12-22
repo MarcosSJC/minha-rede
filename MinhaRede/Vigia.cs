@@ -47,7 +47,7 @@ internal sealed class Ficha
       && !System.Text.RegularExpressions.Regex.IsMatch (NomeVisivel, @"ipad|tablet|\btab\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
   [JsonIgnore] public bool DeRede => TipoVisivel is "roteador" or "deco";
   /// <summary>Celular e relógio dormem: ficam conectados sem responder por bastante tempo.</summary>
-  [JsonIgnore] public bool Dorme => TipoVisivel is "celular" or "relogio";
+  [JsonIgnore] public bool Dorme => TipoVisivel is "celular" or "relogio" or "leitor";
 }
 
 internal sealed record UltimaLigacao (string? Deco, bool Cabo, string? Banda, bool Visitas, DateTime Quando);
@@ -161,7 +161,7 @@ internal sealed class Vigia (Dados dados)
     foreach (var f in dados.Fichas.Where (f => f.Presente && !vistas.Contains (f)))
     {
       f.Faltas++;
-      var movel = f.TipoVisivel is "celular" or "relogio" or "notebook" or "outro" || f.Palpite is null;
+      var movel = f.TipoVisivel is "celular" or "relogio" or "leitor" or "notebook" or "outro" || f.Palpite is null;
       if (f.AlarmeEntrar || f.AlarmeSair ? f.Faltas > 1 && agora - f.Ultima >= EsperaAlarme : movel ? f.Faltas > 1 && agora - f.Ultima >= EsperaMovel : f.Faltas >= FaltasFixo)
       {
         f.Presente = false;
