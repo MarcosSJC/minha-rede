@@ -26,6 +26,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if cam == 'login?form=login':
             E['tentativas'] += 1
             if E['modo'] == 'ocupado': return self.fala({'error_code': '710', 'result': {'logined_user': 'admin'}})
+            if E['modo'] == 'tropeco': return self.fala({'error_code': '700'})
             claro = pow(int(d['params']['password'], 16), D, N).to_bytes(128, 'big').rstrip(b'\0').decode()
             if E['modo'] == 'trocou' or claro != SENHA + '_565651': return self.fala({'error_code': '700', 'result': {'failureCount': 1, 'attemptsAllowed': 9}})
             E['stok'] = secrets.token_hex(16); E['sessoes'] += 1

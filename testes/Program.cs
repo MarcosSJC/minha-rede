@@ -336,6 +336,10 @@ int Roteador1 (string url)
   Modo ("estranho");
   V ("lista sem nomes: diz os campos e sai", r.LerNomes (url) is null && r.Erro!.Contains ("macaddr") && r.Configurado && Modo ("ok") == "0");
   V ("volta a funcionar e limpa o erro", r.LerNomes (url)?.Count == 2 && r.Erro is null);
+  Modo ("tropeco");
+  V ("tropeço do roteador: mantém a senha", r.LerNomes (url) is null && r.Configurado && r.LerNomes (url) is null && r.Configurado);
+  V ("terceira recusa seguida: esquece", r.LerNomes (url) is null && !r.Configurado);
+  Modo ("ok"); r.Conectar (url, "admin", "Senha-certa&1%");
   Modo ("trocou");
   V ("senha trocada: esquece, sem insistir", r.LerNomes (url) is null && !r.Configurado && r.LerNomes (url) is null && Modo ("tentativas") == "1");
   Modo ("ok"); r.Conectar (url, "admin", "Senha-certa&1%");

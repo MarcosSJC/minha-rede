@@ -25,6 +25,7 @@ internal sealed record EstadoWan (List<Wan> Links, bool Divide, List<string> Usa
 internal sealed partial class Roteador (string pasta)
 {
   private readonly object _trava = new ();
+  private int _recusas;
   private string Arquivo => Path.Combine (pasta, "roteador.bin");
 
   internal DateTime? Quando { get; private set; }
@@ -165,11 +166,13 @@ internal sealed partial class Roteador (string pasta)
           case "710": throw new ErroRoteador ("Alguém está com a página do roteador aberta. Saia dela (Logout) e tente de novo.");
           case "700":
             var restam = Achar (entrada, "attemptsAllowed");
-            throw new ErroRoteador ("Usuário ou senha incorretos." + (restam is null ? "" : $" Restam {restam} tentativas antes de o roteador bloquear."), true);
+            // Sem dizer quantas tentativas restam, costuma ser tropeço do roteador, não senha errada: só esquece a senha guardada na terceira vez seguida.
+            throw new ErroRoteador ("Usuário ou senha incorretos." + (restam is null ? "" : $" Restam {restam} tentativas antes de o roteador bloquear."), restam is not null || a.Certificado == "" || ++_recusas > 2);
           case "709": throw new ErroRoteador ("O roteador bloqueou a entrada por excesso de tentativas. Espere e tente mais tarde.", true);
           case var c: throw new ErroRoteador ($"O roteador não deixou entrar (código {c}).", true);
         }
         chave = Achar (entrada, "stok") ?? throw new ErroRoteador ("O roteador respondeu de um jeito que eu não conheço.");
+        _recusas = 0;
         T r;
         try { r = trabalho (Pedir); }
         finally { try { Pedir ("/admin/system?form=logout", Dados (new { method = "set" })); } catch (Exception e) when (DeRede (e)) { /* a sessão expira sozinha */ } }
