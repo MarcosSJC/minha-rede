@@ -79,7 +79,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .falhou .centro .ic{filter:grayscale(1);opacity:.6}
 .hoje{flex:none;background:#ffffffcc;border-top:1px solid var(--linha);padding:12px 24px;display:flex;gap:26px;font-size:14px;white-space:nowrap;overflow:hidden}
 .hoje b{color:var(--roxo2);font-weight:600}.hoje span{color:var(--mudo)}.hoje em{font-style:normal;color:var(--txt);font-weight:600;margin-right:5px}
-.painel{position:absolute;z-index:5;top:0;right:0;bottom:0;width:390px;background:#fff;box-shadow:-10px 0 34px #1b254033;padding:18px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.painel{position:absolute;z-index:5;top:0;right:0;bottom:var(--rod,0px);width:390px;background:#fff;box-shadow:-10px 0 34px #1b254033;padding:18px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .painel[hidden]{display:none}
 .painel .x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:22px;width:38px;height:38px}
 .painel .cab{display:flex;gap:12px;align-items:center;padding-right:26px}
@@ -153,7 +153,7 @@ html.celular,html.celular body{height:auto;overflow:visible}
 .celular .hoje{position:sticky;bottom:0;z-index:2;background:#fff;flex-wrap:wrap;gap:8px;padding:8px 12px 10px;white-space:normal}
 .celular .hoje .evs{order:-1;flex:1 1 100%;font-size:13.5px;justify-content:center}
 .celular .hoje button{flex:1 1 0;padding:8px 6px;font-size:14px}.celular .hoje .opc{margin-left:0}
-.celular .painel,.celular .painel.largo,.celular .painel.tabela{position:fixed;inset:0;width:auto;padding:16px 16px 24px;z-index:5}
+.celular .painel,.celular .painel.largo,.celular .painel.tabela{position:fixed;inset:0 0 var(--rod,0px) 0;width:auto;padding:16px 16px 24px;z-index:5}
 .celular .painel .cab .ic{width:70px;height:62px}
 .celular .tb{display:block;overflow-x:auto}
 .celular .dc{width:96px}.celular .dc span{max-width:92px}
@@ -308,6 +308,8 @@ function gente(){const G={};E.fichas.filter(f=>f.dono&&f.dono.trim()&&GR[f.t]!='
 const X='<button class="x" aria-label="Fechar">×</button>';
 function abre(html,o){aberto=o||{};const p=$('#painel');p.className='painel';p.hidden=false;p.innerHTML=html;p.scrollTop=0}
 let quemAbriu=null;
+// O quadro vai até a barra de baixo (último evento, IP e MAC, Histórico, Opções), sem cobri-la.
+new ResizeObserver(()=>document.documentElement.style.setProperty('--rod',$('#hoje').offsetHeight+'px')).observe($('#hoje'));
 function fecha(){quemAbriu=null;if(aberto&&aberto.qual)manda({a:'parar'});aberto=null;$('#painel').hidden=true}
 const alarme=f=>`<div class="alarme" data-id="${f.id}"><b>Tocar um alarme quando este aparelho</b><label><input type="checkbox" id="aentrar" ${f.entrar?'checked':''}>conectar</label><label><input type="checkbox" id="asair" ${f.sair?'checked':''}>desconectar</label><small>A saída é percebida em cerca de 4 minutos, com a hora da última resposta. Celular dormindo pode parecer que saiu.</small></div>`;
 // Cabo ou Wi-Fi, segundo os Decos. Quem não aparece neles está, quase certo, no cabo direto no roteador.
