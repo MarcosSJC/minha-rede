@@ -34,6 +34,9 @@ internal sealed class Vigilante
   internal string? PastaCopia => _copia.Pasta;
   private (string Id, string Estado)? _observando;
 
+  /// <summary>No celular, só verifica com o app na tela ou numa ronda: fora disso o Android corta a rede e daria falso alarme.</summary>
+  internal Func<bool> Ativo { get; set; } = () => true;
+
   internal event Action? Mudou;
   internal event Action<Aviso>? Avisar;
 
@@ -113,7 +116,7 @@ internal sealed class Vigilante
   {
     if (!Decos.Configurado || DateTime.Now - _tentouDecos < TimeSpan.FromMinutes (Decos.Erro is null ? 2 : 15)) return;
     _tentouDecos = DateTime.Now;
-    if (Decos.Ler () is not { } r) return;
+    if (Decos.Ler (EnderecosDecos ()) is not { } r) return;
 #if ANDROID
     Rede.Aprender (r);
 #endif
@@ -200,6 +203,7 @@ internal sealed class Vigilante
   private void MedirInternet ()
   {
     string? casa;
+    if (!Ativo ()) return;
     lock (_trava)
     {
       if (DateTime.Now < _valeApos) return;
@@ -266,6 +270,7 @@ internal sealed class Vigilante
 
   private void Ciclo ()
   {
+    if (!Ativo ()) return;
     lock (_trava)
     {
       if (DateTime.Now < _valeApos) return;

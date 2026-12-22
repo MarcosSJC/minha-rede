@@ -21,12 +21,15 @@ internal sealed class Decos (string pasta)
   private readonly object _trava = new ();
   private string Arquivo => Path.Combine (pasta, "decos.bin");
 
+  /// <summary>Só para achar defeitos: conta quantos itens cada pergunta trouxe, sem nomes nem endereços.</summary>
+  internal static Action<string>? Diag { get; set; }
+
   internal DateTime? Quando { get; private set; }
   internal string? Erro { get; private set; }
   internal bool Configurado => File.Exists (Arquivo);
   internal string? Endereco => Abrir ()?.Endereco;
 
-  internal LeituraDecos? Ler ()
+  internal LeituraDecos? Ler (IEnumerable<string>? outros = null)
   {
     if (Abrir () is not { } a) return null;
     try
@@ -34,6 +37,12 @@ internal sealed class Decos (string pasta)
       var r = Sessao (a.Endereco, a.Senha, a.Certificado, out _);
       (Quando, Erro) = (DateTime.Now, null);
       return r;
+    }
+    catch (ErroRoteador e) when (!e.Senha && outros?.Where (x => x != a.Endereco).ToList () is { Count: > 0 } l)
+    {
+      // O Deco guardado mudou de endereço ou não é o principal: procura nos outros, com a mesma senha.
+      try { return Conectar (l, a.Senha).Leitura; }
+      catch (ErroRoteador x) { Erro = x.Message; if (x.Senha) Esquecer (); return null; }
     }
     catch (ErroRoteador e)
     {
@@ -144,10 +153,18 @@ internal sealed class Decos (string pasta)
           var aparelhos = Pedir ("/admin/device?form=device_list", new { operation = "read" });
           // A lista geral não diz em qual Deco cada um está (vem "1"): pergunta Deco por Deco. Sem lista de Decos, usa a geral.
           var macs = MacsDecos (aparelhos).ToList ();
+          // Um Deco secundário só fala de si e devolve a lista de clientes vazia: precisa ser o principal.
+          if (macs.Count > 0 && !Lista (aparelhos, "device_list").Any (x => Texto (x, "role") == "master"))
+            throw new ErroRoteador ($"O Deco {endereco.Replace ("https://", "")} não é o principal.");
           var r = macs.Count == 0 ? Ler (aparelhos, Pedir ("/admin/client?form=client_list", new { operation = "read", @params = new { device_mac = "default" } })) : new LeituraDecos ([], Ler (aparelhos, JsonDocument.Parse ("{\"error_code\":0}").RootElement).Nomes);
           // Uma pergunta por vez: o Deco leva uns 4 s em cada e não aguenta perguntas ao mesmo tempo.
+          Diag?.Invoke ($"device_list: {macs.Count} Decos, código {Codigo (aparelhos)}, forma: {Forma (aparelhos)}");
           foreach (var mac in macs)
-            Juntar (r, Ler (aparelhos, Pedir ("/admin/client?form=client_list", new { operation = "read", @params = new { device_mac = mac } })), Mac (mac));
+          {
+            var cl = Pedir ("/admin/client?form=client_list", new { operation = "read", @params = new { device_mac = mac } });
+            Diag?.Invoke ($"client_list Deco {macs.IndexOf (mac) + 1}: código {Codigo (cl)}, {Lista (cl, "client_list").Count ()} itens, forma: {Forma (cl)}");
+            Juntar (r, Ler (aparelhos, cl), Mac (mac));
+          }
           visto = v;
           return r;
         }
@@ -160,6 +177,14 @@ internal sealed class Decos (string pasta)
       catch (Exception x) when (DeRede (x)) { throw new ErroRoteador ($"O Deco {endereco.Replace ("https://", "")} não respondeu como esperado ({x.GetType ().Name}: {x.Message})."); }
     }
   }
+
+  /// <summary>Só os nomes dos campos e os tipos, nunca os valores.</summary>
+  private static string Forma (JsonElement e, int n = 0) => n > 3 ? "…" : e.ValueKind switch
+  {
+    JsonValueKind.Object => "{" + string.Join (",", e.EnumerateObject ().Take (14).Select (p => p.Name + ":" + Forma (p.Value, n + 1))) + "}",
+    JsonValueKind.Array => $"[{e.GetArrayLength ()}x" + (e.GetArrayLength () > 0 ? Forma (e[0], n + 1) : "") + "]",
+    _ => e.ValueKind.ToString ()[..3]
+  };
 
   private static string Resumo (JsonElement e)
   {

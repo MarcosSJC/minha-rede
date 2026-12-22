@@ -20,11 +20,33 @@ namespace MinhaRede;
 public sealed class Atividade : Activity
 {
   private static Vigilante? _vigilante;
+  private static readonly Lock _criar = new ();
+
+  /// <summary>Um vigia só por processo: a tela e a ronda em segundo plano usam o mesmo.</summary>
+  internal static Vigilante Garantir (Context c)
+  {
+    lock (_criar)
+    {
+      if (_vigilante is not null) return _vigilante;
+      var app = c.ApplicationContext!;
+      var wifi = (WifiManager?)app.GetSystemService (WifiService);
+      _multicast = wifi?.CreateMulticastLock ("minharede");
+      _multicast?.SetReferenceCounted (false);
+      _multicast?.Acquire ();
+      _vigilante = new Vigilante (new Arquivos (Pasta (app)), new Copia (null));
+      _vigilante.Ativo = () => _naTela || DateTime.Now < Ronda.Ate;
+      _vigilante.Mudou += () => _atual?.Atualizar ();
+      _vigilante.Avisar += a => Notificar (app, a);
+      _vigilante.Iniciar ();
+      return _vigilante;
+    }
+  }
   private static WifiManager.MulticastLock? _multicast;
   private static readonly JsonSerializerOptions Op = new (JsonSerializerDefaults.Web);
   private WebView? _tela;
   private bool _pronta;
   private static Atividade? _atual;
+  private static volatile bool _naTela;
   private static int _aviso = 100;
 
   internal static string Pasta (Context c) => (c.GetExternalFilesDir (null) ?? c.FilesDir!).AbsolutePath;
@@ -57,17 +79,10 @@ public sealed class Atividade : Activity
     WebView.SetWebContentsDebuggingEnabled (true);
 #endif
 
-    if (_vigilante is null)
-    {
-      var wifi = (WifiManager?)ApplicationContext!.GetSystemService (WifiService);
-      _multicast = wifi?.CreateMulticastLock ("minharede");
-      _multicast?.SetReferenceCounted (false);
-      _multicast?.Acquire ();
-      _vigilante = new Vigilante (new Arquivos (Pasta (this)), new Copia (null));
-      _vigilante.Mudou += () => _atual?.Atualizar ();
-      _vigilante.Avisar += a => _atual?.Notificar (a);
-      _vigilante.Iniciar ();
-    }
+    Garantir (this);
+    Ronda.Agendar (this);
+    if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
+      OnBackInvokedDispatcher.RegisterOnBackInvokedCallback (0, new Voltar (this));
     if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu) RequestPermissions (["android.permission.POST_NOTIFICATIONS"], 1);
 
     using var t = new StreamReader (typeof (Atividade).Assembly.GetManifestResourceStream ("tela.html")!);
@@ -85,14 +100,27 @@ public sealed class Atividade : Activity
   {
     base.OnResume ();
     _atual = this;
+    _naTela = true;
     _vigilante?.VerificarJa ();
     Atualizar ();
+  }
+
+  protected override void OnPause ()
+  {
+    _naTela = false;
+    base.OnPause ();
   }
 
   protected override void OnDestroy ()
   {
     if (_atual == this) _atual = null;
     base.OnDestroy ();
+  }
+
+  /// <summary>Android 13+: o "voltar" só chega por aqui. Fecha o quadro aberto; na tela principal, deixa o app em segundo plano.</summary>
+  private sealed class Voltar (Atividade a) : Java.Lang.Object, global::Android.Window.IOnBackInvokedCallback
+  {
+    public void OnBackInvoked () => a.OnBackPressed ();
   }
 
   public override void OnBackPressed ()
@@ -176,7 +204,7 @@ public sealed class Atividade : Activity
       case "nomeSaida": v.NomearSaida (id, Vazio ("v")); break;
       case "nomeWan": v.NomearWan (id, Vazio ("v")); break;
       case "conta": v.Mexer (id, f => f.ContaPessoa = T ("v") == "sim"); break;
-      case "ouvirAlarme": Notificar (new ("Teste do alarme", "É assim que eu vou avisar quando algo acontecer na rede.")); break;
+      case "ouvirAlarme": Notificar (this, new ("Teste do alarme", "É assim que eu vou avisar quando algo acontecer na rede.")); break;
       case "observar": v.Observar (id); break;
       case "parar": v.Observar (null); break;
       case "roteador": v.TroqueiDeRoteador (); break;
@@ -277,13 +305,13 @@ public sealed class Atividade : Activity
   }
 
   // ---------- Avisos ----------
-  private void Notificar (Aviso a)
+  private static void Notificar (Context c, Aviso a)
   {
-    var nm = (NotificationManager)GetSystemService (NotificationService)!;
+    var nm = (NotificationManager)c.GetSystemService (NotificationService)!;
     if (nm.GetNotificationChannel ("avisos") is null)
       nm.CreateNotificationChannel (new NotificationChannel ("avisos", "Avisos da rede", NotificationImportance.High) { Description = "Aparelho novo, chegadas, saídas e quedas da internet" });
-    var abrir = PendingIntent.GetActivity (this, 0, new Intent (this, typeof (Atividade)), PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
-    var n = new Notification.Builder (this, "avisos").SetSmallIcon (Resource.Mipmap.appicon)!.SetContentTitle (a.Titulo)!.SetContentText (a.Texto)!
+    var abrir = PendingIntent.GetActivity (c, 0, new Intent (c, typeof (Atividade)), PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
+    var n = new Notification.Builder (c, "avisos").SetSmallIcon (Resource.Mipmap.appicon)!.SetContentTitle (a.Titulo)!.SetContentText (a.Texto)!
         .SetStyle (new Notification.BigTextStyle ().BigText (a.Texto))!.SetContentIntent (abrir)!.SetAutoCancel (true)!.SetColor (Color.ParseColor ("#6200EE"))!.Build ()!;
     nm.Notify (Interlocked.Increment (ref _aviso), n);
   }
