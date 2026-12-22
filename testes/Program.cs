@@ -304,6 +304,9 @@ Ok ("deco: nome do Deco em base64", ld.Nomes["AA-BB-CC-00-00-10"] == "Sala");
   Thread.Sleep (20);
   sPc.Mexer ("a1", f => f.Comodo = "Sala");
   Ok ("sincronia: e volta para o celular", sCel.Aplicar (sPc.Cadastros ()) == 1 && sCel.Cadastros ()[0].Comodo == "Sala");
+  var telaPc = System.Text.Json.JsonDocument.Parse ("{\"fichas\":[{\"macs\":[\"" + sCel.Cadastros ()[0].Macs[0] + "\"],\"ligou\":{\"cabo\":false,\"banda\":\"5 GHz\",\"deco\":\"Deco - Sala\",\"visitas\":false,\"quando\":\"2026-12-22T17:00:05-03:00\"}},{\"macs\":[\"XX\"],\"ligou\":null}]}").RootElement;
+  sCel.AprenderLigacoes (telaPc);
+  Ok ("sincronia: o celular guarda o último Deco que o PC viu", System.Text.Json.JsonSerializer.Serialize (sCel.Retrato (false, false)).Contains ("Deco - Sala"));
 }
 Console.WriteLine (falhas == 0 ? "TUDO CERTO" : $"{falhas} FALHAS");
 return falhas;

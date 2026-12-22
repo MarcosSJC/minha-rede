@@ -29,6 +29,7 @@ internal sealed class Vigilante
   internal Decos Decos { get; }
   private LeituraDecos? _ligacoes;
   private DateTime _quandoLigacoes;
+  private int _falhasDecos;
   private DateTime _tentouDecos;
   private volatile bool _chegouAlguem;
   private readonly Copia _copia;
@@ -129,10 +130,11 @@ internal sealed class Vigilante
   /// <summary>Cabo ou Wi-Fi e em qual Deco: a cada 2 min (15 se deu erro), ou logo que alguém conecta, porque ele pode sair em seguida. Só lê.</summary>
   private void LerDecos ()
   {
-    if (!Decos.Configurado || DateTime.Now - _tentouDecos < (Decos.Erro is not null ? TimeSpan.FromMinutes (15) : _chegouAlguem ? TimeSpan.FromSeconds (40) : TimeSpan.FromMinutes (2))) return;
+    if (!Decos.Configurado || DateTime.Now - _tentouDecos < (Decos.Erro is { } erro ? TimeSpan.FromMinutes (erro.Contains ("não respondeu como esperado") && _falhasDecos <= 3 ? 1 : 15) : _chegouAlguem ? TimeSpan.FromSeconds (40) : TimeSpan.FromMinutes (2))) return;
     _chegouAlguem = false;
     _tentouDecos = DateTime.Now;
-    if (Decos.Ler (EnderecosDecos ()) is not { } r) return;
+    if (Decos.Ler (EnderecosDecos ()) is not { } r) { _falhasDecos++; return; }
+    _falhasDecos = 0;
 #if ANDROID
     Rede.Aprender (r);
 #endif
@@ -480,6 +482,26 @@ internal sealed class Vigilante
     lock (_trava)
       return _vigia.Dados.Fichas.Where (f => f.Estado != Estado.Novo || f.Editado is not null)
           .Select (f => new Cadastro (f.Macs.ToList (), f.Nome, f.Tipo, f.Dono, f.Comodo, f.Estado, f.AlarmeEntrar, f.AlarmeSair, f.ContaPessoa, f.Editado, f.Primeira, f.Id)).ToList ();
+  }
+
+  /// <summary>Celular: guarda o último Deco que o PC viu de cada aparelho, para saber também quando estiver sem o PC.</summary>
+  internal void AprenderLigacoes (System.Text.Json.JsonElement tela)
+  {
+    if (!tela.TryGetProperty ("fichas", out var fs)) return;
+    var n = 0;
+    lock (_trava)
+    {
+      foreach (var x in fs.EnumerateArray ())
+        if (x.TryGetProperty ("ligou", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Object && x.TryGetProperty ("macs", out var ms)
+            && System.Text.Json.JsonSerializer.Deserialize<UltimaLigacao> (l, new System.Text.Json.JsonSerializerOptions (System.Text.Json.JsonSerializerDefaults.Web)) is { } u
+            && ms.EnumerateArray ().Select (m => _vigia.Achar (m.GetString () ?? "")).FirstOrDefault (f => f is not null) is { } f
+            && (f.UltimaLigacao is null || f.UltimaLigacao.Quando < u.Quando))
+        {
+          f.UltimaLigacao = u;
+          n++;
+        }
+      if (n > 0) Guardar (true);
+    }
   }
 
   /// <summary>Fica com o cadastro mais novo de cada aparelho. Devolve quantos mudaram aqui.</summary>

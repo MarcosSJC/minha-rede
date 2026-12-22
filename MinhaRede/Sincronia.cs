@@ -169,7 +169,7 @@ internal sealed class Sincronia (string pasta, Vigilante v)
         lock (_pedidos) _pedidos.RemoveAll (pedidos.Contains);
         if (meus.Count > 0) File.WriteAllText (enviado, meus[^1].Hora.ToString ("O"));
         v.Aplicar (p.Cadastros, true);
-        if (p.Retrato is { } t) (Tela, QuandoTela) = (t, DateTime.Now);
+        if (p.Retrato is { } t) { (Tela, QuandoTela) = (t, DateTime.Now); v.AprenderLigacoes (t); }
         // Avisos do PC que este celular ainda não deu. Na primeira conversa, os antigos não contam.
         var marca = Path.Combine (pasta, "sync-avisos.txt");
         var ultimo = File.Exists (marca) && DateTime.TryParse (File.ReadAllText (marca), null, System.Globalization.DateTimeStyles.RoundtripKind, out var u) ? u : DateTime.Now;
