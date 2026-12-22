@@ -10,7 +10,7 @@
     <Product>Minha Rede</Product>
     <AssemblyTitle>Minha Rede</AssemblyTitle>
     <ApplicationIcon>MinhaRede.ico</ApplicationIcon>
-    <Version>0.9.3</Version>
+    <Version>0.9.4</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -20,6 +20,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="MinhaRede.ico" LogicalName="MinhaRede.ico" />
+    <EmbeddedResource Include="bandeja.png" LogicalName="bandeja.png" />
+    <EmbeddedResource Include="alerta.png" LogicalName="alerta.png" />
     <EmbeddedResource Include="tela.html" LogicalName="tela.html" />
     <EmbeddedResource Include="fabricantes.gz" LogicalName="fabricantes.gz" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />

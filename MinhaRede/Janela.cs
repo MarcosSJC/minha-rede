@@ -231,24 +231,10 @@ internal sealed class Janela : Form
 
   private static Icon Icone (bool alerta)
   {
-    using var b = new Bitmap (32, 32);
-    using (var g = Graphics.FromImage (b))
-    {
-      g.SmoothingMode = SmoothingMode.AntiAlias;
-      g.Clear (Color.FromArgb (0x62, 0, 0xEE));
-      var agua = Color.FromArgb (0x03, 0xDA, 0xC5);
-      using var c = new Pen (agua, 3.4f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-      g.DrawArc (c, 4, 6, 24, 24, 218, 104);
-      g.DrawArc (c, 9.5f, 12.5f, 13, 13, 218, 104);
-      using var p = new SolidBrush (agua);
-      g.FillEllipse (p, 13, 21, 6, 6);
-      if (alerta)
-      {
-        g.FillEllipse (Brushes.Red, 15, 15, 17, 17);
-        using var f = new Font ("Segoe UI", 11, FontStyle.Bold, GraphicsUnit.Pixel);
-        g.DrawString ("!", f, Brushes.White, 20.5f, 16);
-      }
-    }
+    // O mesmo desenho do ícone do app (Wi-Fi em degradê no fundo escuro); com alerta, a bolinha vermelha.
+    using var png = typeof (Janela).Assembly.GetManifestResourceStream (alerta ? "alerta.png" : "bandeja.png")!;
+    using var orig = new Bitmap (png);
+    using var b = new Bitmap (orig, 32, 32);
     return Icon.FromHandle (b.GetHicon ());
   }
 }
