@@ -307,7 +307,8 @@ function gente(){const G={};E.fichas.filter(f=>f.dono&&f.dono.trim()&&GR[f.t]!='
  <div class="alarme"><small>Marque só o aparelho que a pessoa leva quando sai. Desmarque todos para ela não aparecer. Para acrescentar alguém, abra o celular da pessoa e preencha "De quem é".</small></div>`,{gente:1})}
 const X='<button class="x" aria-label="Fechar">×</button>';
 function abre(html,o){aberto=o||{};const p=$('#painel');p.className='painel';p.hidden=false;p.innerHTML=html;p.scrollTop=0}
-function fecha(){if(aberto&&aberto.qual)manda({a:'parar'});aberto=null;$('#painel').hidden=true}
+let quemAbriu=null;
+function fecha(){quemAbriu=null;if(aberto&&aberto.qual)manda({a:'parar'});aberto=null;$('#painel').hidden=true}
 const alarme=f=>`<div class="alarme" data-id="${f.id}"><b>Tocar um alarme quando este aparelho</b><label><input type="checkbox" id="aentrar" ${f.entrar?'checked':''}>conectar</label><label><input type="checkbox" id="asair" ${f.sair?'checked':''}>desconectar</label><small>A saída é percebida em cerca de 4 minutos, com a hora da última resposta. Celular dormindo pode parecer que saiu.</small></div>`;
 // Cabo ou Wi-Fi, segundo os Decos. Quem não aparece neles está, quase certo, no cabo direto no roteador.
 const SEMDECO=n=>(n||'').replace(/^deco\s*[-–:]\s*/i,'')||n;
@@ -352,6 +353,10 @@ function qual(id){const f=achar(id);if(!f){fecha();return}const e=E.observando&&
  <div class="bs">${e=='conectado'?'':`<button class="b agua" data-a="nomear" data-k="${id}">Dar um nome</button>`}<button class="b vazio" data-a="fechar">${e=='conectado'?'Parar':'Não era ele'}</button></div>${dados(f)}${pistas(f)}${alarme(f)}${horarios(f)}`,{qual:id,e,p:f.pistas.join()})}
 function copia(b,l){const t=document.createElement('textarea');t.value=l.join('\n');b.after(t);t.select();document.execCommand('copy');t.remove();b.textContent='Copiado'}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const s=b.dataset;
+ // Tocar de novo no botão que abriu o quadro fecha o quadro e volta para a tela principal.
+ const chave=(s.a||'')+'|'+(s.k||'')+'|'+(s.id||''),fora=!b.closest('#painel');
+ if(fora&&chave!='||'&&!$('#painel').hidden&&quemAbriu===chave){fecha();return}
+ if(fora)quemAbriu=chave;
  if(b.className=='x'||s.a=='fechar')fecha();
  else if(['Meu','Visita','NaoConheco'].includes(s.a)){manda({a:'estado',id:s.k,v:s.a});fecha()}
  else if(s.a=='nomes')manda({a:'nomesRoteador'});
