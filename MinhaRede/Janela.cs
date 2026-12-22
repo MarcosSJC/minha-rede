@@ -167,6 +167,7 @@ internal sealed class Janela : Form
       case "conta": _vigilante.Mexer (id, f => f.ContaPessoa = T ("v") == "sim"); break;
       case "pastaCopia" when Directory.Exists (_vigilante.PastaCopia): System.Diagnostics.Process.Start ("explorer.exe", $"\"{_vigilante.PastaCopia}\""); break;
       case "ouvirAlarme": Alarme.Tocar (new ("Teste do alarme", "É assim que eu vou avisar quando algo acontecer na rede."), Mostrar); break;
+      case "cortar": _vigilante.Cortar (T ("mac"), T ("v") == "sim"); break;
       case "observar": _vigilante.Observar (id); break;
       case "parar": _vigilante.Observar (null); break;
       case "roteador": _vigilante.TroqueiDeRoteador (); break;

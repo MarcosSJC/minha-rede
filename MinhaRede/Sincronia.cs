@@ -10,7 +10,10 @@ internal sealed record Cadastro (List<string> Macs, string? Nome, string? Tipo, 
     bool Entrar, bool Sair, bool? Conta, DateTime? Editado, DateTime Primeira, string? Id = null);
 
 /// <summary>Uma conversa: os cadastros, os fatos que o celular viu sozinho e, na volta, a tela do PC.</summary>
-internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null, List<AvisoDado>? Avisos = null, List<string>? Longe = null);
+internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null, List<AvisoDado>? Avisos = null, List<string>? Longe = null, List<Comando>? Comandos = null);
+
+/// <summary>Pedido do celular para o PC cortar ou liberar a internet de um aparelho. Hora e número impedem que alguém repita um pedido antigo.</summary>
+internal sealed record Comando (string Numero, DateTime Hora, string Mac, bool Cortar);
 
 /// <summary>Um aviso que o PC deu (aparelho novo, alarme de entrar/sair, internet): o celular avisa também.</summary>
 internal sealed record AvisoDado (DateTime Hora, string Titulo, string Texto);
@@ -70,6 +73,14 @@ internal sealed class Sincronia (string pasta, Vigilante v)
 
   /// <summary>PC: atende o celular. Cada conversa: recebe os cadastros dele, aplica os mais novos, devolve os daqui.</summary>
   private readonly List<AvisoDado> _avisos = [];
+  private readonly HashSet<string> _feitos = [];
+  private readonly List<Comando> _pedidos = [];
+
+  /// <summary>Celular: deixa o pedido na fila; vai na próxima conversa com o PC. Depois de 90 segundos sem conseguir, desiste.</summary>
+  internal void Pedir (string mac, bool cortar)
+  {
+    lock (_pedidos) { _pedidos.RemoveAll (c => c.Mac == mac); _pedidos.Add (new (Guid.NewGuid ().ToString ("N"), DateTime.UtcNow, mac, cortar)); }
+  }
 
   /// <summary>Endereço do Tailscale (100.64.0.0/10): por ele o celular acha o PC fora de casa.</summary>
   internal static bool DeLonge (string ip) => IPAddress.TryParse (ip, out var a) && a.GetAddressBytes () is [100, var b, ..] && b is >= 64 and < 128;
@@ -116,6 +127,8 @@ internal sealed class Sincronia (string pasta, Vigilante v)
     var p = JsonSerializer.Deserialize<Pacote> (claro, Op);
     if (p is null) return;
     v.Aplicar (p.Cadastros);
+    foreach (var c in p.Comandos ?? [])
+      if (Math.Abs ((DateTime.UtcNow - c.Hora.ToUniversalTime ()).TotalMinutes) < 2 && _feitos.Add (c.Numero)) v.Cortar (c.Mac, c.Cortar);
     if (p.Eventos is { Count: > 0 } ev) v.JuntarEventos (ev); // o que o celular viu enquanto não achava o PC
     var tela = JsonSerializer.SerializeToElement (v.Retrato (false, false), new JsonSerializerOptions (JsonSerializerDefaults.Web));
     List<AvisoDado> avisos;
@@ -149,8 +162,11 @@ internal sealed class Sincronia (string pasta, Vigilante v)
         var enviado = Path.Combine (pasta, "sync-eventos.txt");
         var desde = File.Exists (enviado) && DateTime.TryParse (File.ReadAllText (enviado), null, System.Globalization.DateTimeStyles.RoundtripKind, out var d) ? d : DateTime.Now.AddDays (-1);
         var meus = v.EventosDesde (desde);
-        Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), meus), Op)));
+        List<Comando> pedidos;
+        lock (_pedidos) { _pedidos.RemoveAll (c => DateTime.UtcNow - c.Hora > TimeSpan.FromSeconds (90)); pedidos = _pedidos.ToList (); }
+        Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), meus, Comandos: pedidos), Op)));
         if (Abrir (k, Ler (s)) is not { } claro || JsonSerializer.Deserialize<Pacote> (claro, Op) is not { } p) continue;
+        lock (_pedidos) _pedidos.RemoveAll (pedidos.Contains);
         if (meus.Count > 0) File.WriteAllText (enviado, meus[^1].Hora.ToString ("O"));
         v.Aplicar (p.Cadastros, true);
         if (p.Retrato is { } t) (Tela, QuandoTela) = (t, DateTime.Now);

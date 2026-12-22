@@ -243,6 +243,10 @@ public sealed class Atividade : Activity
       case "nomeWan": v.NomearWan (id, Vazio ("v")); break;
       case "conta": v.Mexer (id, f => f.ContaPessoa = T ("v") == "sim"); break;
       case "ouvirAlarme": Notificar (this, new ("Teste do alarme", "É assim que eu vou avisar quando algo acontecer na rede.")); break;
+      case "cortar" when _sinc is { } sc: // quem fala com o roteador é o PC
+        sc.Pedir (T ("mac"), T ("v") == "sim");
+        Task.Run (async () => { foreach (var s in new[] { 0, 3, 4, 5, 8 }) { await Task.Delay (s * 1000); Trocar (); } });
+        break;
       case "observar": v.Observar (id); break;
       case "parar": v.Observar (null); break;
       case "roteador": v.TroqueiDeRoteador (); break;
@@ -310,7 +314,7 @@ public sealed class Atividade : Activity
   {
     var v = _vigilante!;
     var (j, est, corpo) = Janela ("Senha do roteador (ER605)",
-        "Digite o usuário e a senha da página do roteador. O app só lê a lista de nomes, não muda nada. A senha fica cifrada neste celular.",
+        "Digite o usuário e a senha da página do roteador. Aqui o app só lê a lista de nomes, não muda nada. A senha fica cifrada neste celular.",
         v.Roteador.Erro ?? (v.Roteador.Configurado ? "Senha já guardada. Digite outra só se ela mudou." : ""));
     var usuario = Campo ("Usuário", false, v.Roteador.Usuario ?? "admin");
     var senha = Campo ("Senha", true);

@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .falhou .ap .ic{filter:grayscale(1);opacity:.5}.falhou .ap .pt{background:#9AA6B4}
 .centro{grid-row:1/3;grid-column:2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .centro .tit{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-size:19px;font-weight:600;color:var(--roxo2)}
-.cabos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.cabos .fio{fill:none;stroke:#5B6675;stroke-width:3.2;stroke-linecap:round;opacity:.55}.cabos .luz{fill:none;stroke:#8B5CF6;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:3 15;animation:dados 1.6s linear infinite;opacity:.8}.cabos .luz.parada{animation:none;opacity:0}@keyframes dados{to{stroke-dashoffset:-18}}.rot,.decos,.pe .dt{position:relative;z-index:1}.centro .tit{z-index:1}.modem{position:absolute;z-index:1;background:none;border:0;padding:2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;border-radius:10px}.modem.esq{left:4px}.modem.dir{right:4px}.modem .ic{width:40px;height:91px}.modem span{font-size:12.5px;color:var(--mudo);font-weight:600}.modem.caiu .ic{filter:grayscale(1);opacity:.5}.modem.caiu span{color:var(--verm)}.pulso{position:relative;display:block}.dc:not(.off) .pulso::before,.dc:not(.off) .pulso::after{content:'';position:absolute;left:50%;top:42%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid var(--roxo);opacity:0;animation:pulso 2.8s ease-out infinite;pointer-events:none}.dc:not(.off) .pulso::after{animation-delay:1.4s}@keyframes pulso{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.55);opacity:0}}@media(prefers-reduced-motion:reduce){.pulso::before,.pulso::after,.cabos .luz{animation:none!important;opacity:0!important}}
+.cabos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.cabos .fio{fill:none;stroke:#5B6675;stroke-width:3.2;stroke-linecap:round;opacity:.55}.cabos .luz{fill:none;stroke:#8B5CF6;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:3 15;animation:dados 1.6s linear infinite;opacity:.8}.cabos .luz.parada{animation:none;opacity:0}@keyframes dados{to{stroke-dashoffset:-18}}.rot,.decos,.pe .dt{position:relative;z-index:1}.centro .tit{z-index:1}.corte p{margin:4px 0 8px;line-height:1.4;font-size:14px}.corte.on{border:1.5px solid #C62828;border-radius:12px;padding:12px 14px}.corte.on>b{color:#C62828}.b.perigo{background:#C62828;color:#fff;border-color:#C62828}.modem{position:absolute;z-index:1;background:none;border:0;padding:2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;border-radius:10px}.modem.esq{left:4px}.modem.dir{right:4px}.modem .ic{width:40px;height:91px}.modem span{font-size:12.5px;color:var(--mudo);font-weight:600}.modem.caiu .ic{filter:grayscale(1);opacity:.5}.modem.caiu span{color:var(--verm)}.pulso{position:relative;display:block}.dc:not(.off) .pulso::before,.dc:not(.off) .pulso::after{content:'';position:absolute;left:50%;top:42%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid var(--roxo);opacity:0;animation:pulso 2.8s ease-out infinite;pointer-events:none}.dc:not(.off) .pulso::after{animation-delay:1.4s}@keyframes pulso{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.55);opacity:0}}@media(prefers-reduced-motion:reduce){.pulso::before,.pulso::after,.cabos .luz{animation:none!important;opacity:0!important}}
 .aneis circle{fill:none;stroke:var(--roxo);transform-box:fill-box;transform-origin:center}
 .falhou .aneis circle{stroke:#8894a3}
 .onda{animation:onda 4s ease-out infinite}
@@ -188,7 +188,7 @@ const visto=f=>'visto '+(dia(f.ult)=='hoje'?'':dia(f.ult)+' ')+'às '+hora(f.ult
 const muda=(q,html)=>{if(antes[q]!==html){antes[q]=html;const e=$(q),f=document.activeElement,k=f&&e.contains(f)?f.dataset:null,sel=k&&(k.k?`[data-k="${k.k}"]`+(k.a?`[data-a="${k.a}"]`:''):null);e.innerHTML=html;if(sel)e.querySelector(sel)?.focus()}};
 const achar=id=>E.fichas.find(f=>f.id==id);
 // Dono sempre à vista; o estado vai junto quando o aparelho não está respondendo.
-const sub=f=>{const q=f.dono||f.comodo||f.s||'';const e=!f.on?'visto '+(dia(f.ult)=='hoje'?'':dia(f.ult)+' ')+'às '+hora(f.ult):f.quieto?'sem resposta desde '+hora(f.ult)+' (dormindo?)':'';return esc(q)+(q&&e?'<br>':'')+esc(e)};
+const sub=f=>{const q=f.dono||f.comodo||f.s||'';const e=f.cortado?'internet cortada':!f.on?'visto '+(dia(f.ult)=='hoje'?'':dia(f.ult)+' ')+'às '+hora(f.ult):f.quieto?'sem resposta desde '+hora(f.ult)+' (dormindo?)':'';return esc(q)+(q&&e?'<br>':'')+esc(e)};
 function idade(){if(!E||!E.ultima)return'';const s=Math.round((Date.now()-new Date(E.ultima))/1000);return s<5?'Verificado agora.':s<60?`Verificado há ${s} segundos.`:s<120?'Verificado há 1 minuto.':s<3600?`Verificado há ${Math.floor(s/60)} minutos.`:`Última verificação: ${quando(E.ultima)}.`}
 function linha(){if(!E)return;const p=$('#idade');if(!p)return;const on=E.fichas.filter(f=>f.on&&GR[f.t]!='rede').length;
  p.textContent=E.situacao=='falhou'?(E.ultima?`Este é o último retrato, de ${quando(E.ultima)}. `:'')+'Confira se o cabo ou o Wi-Fi do PC está conectado.'
@@ -247,7 +247,7 @@ function desenha(){E.eventos=E.eventos.filter(e=>!e.texto.startsWith('Comecei a 
  document.querySelectorAll('.ilha').forEach(e=>{if(e.scrollHeight>e.clientHeight+1)e.querySelectorAll('.ap').forEach(b=>b.classList.add('cheio'))}); // ainda não coube: mais compacto
  const h=E.eventos.filter(e=>dia(e.hora)=='hoje').slice(0,1);
  muda('#hoje',`<button data-a="tabela">IP e MAC</button><button data-a="historico">Histórico</button><div class="evs">${h.map(e=>`<span title="${esc(e.texto)} (os outros ficam em Histórico)"><em>${hora(e.hora)}</em>${esc(e.texto)}</span>`).join('')||'<span>Nada aconteceu hoje ainda</span>'}</div><button data-a="opcoes" class="opc" title="Alarme de aparelho novo e início com o Windows">⚙ Opções</button>`);
- if(aberto&&aberto.qual)qual(aberto.qual);if(aberto&&aberto.net)internet();if(aberto&&aberto.gente)gente();if(aberto&&aberto.opcoes)opcoes()}
+ if(aberto&&aberto.qual)qual(aberto.qual);if(aberto&&aberto.net)internet();if(aberto&&aberto.gente)gente();if(aberto&&aberto.opcoes)opcoes();poeCorte()}
 const noDecoN=d=>E.decos&&E.decos.quando&&d.on?` (${E.fichas.filter(f=>f.on&&f.liga&&f.liga.deco==d.n).length})`:'';
 function noDeco(d){if(!E.decos||!E.decos.quando||!d.on)return '';const L=E.fichas.filter(f=>f.on&&f.liga&&f.liga.deco==d.n).sort((a,b)=>a.n.localeCompare(b.n));
  return `<h3>Conectados neste Deco agora (${L.length})</h3><div class="lista">${L.map(f=>`<button class="b vazio" data-k="${f.id}" style="display:flex;align-items:center;gap:12px;text-align:left;margin:3px 0;width:100%">${ic(f.t)}<span style="min-width:0;white-space:normal">${esc(f.n)}<br><small>${f.dono?esc(f.dono)+' · ':''}${f.liga.cabo?'cabo':'Wi-Fi'+(f.liga.banda?' '+f.liga.banda:'')} · ${esc(f.ip)}</small></span></button>`).join('')||'<p>Nenhum aparelho.</p>'}</div>`}
@@ -310,7 +310,7 @@ function abre(html,o){aberto=o||{};const p=$('#painel');p.className='painel';p.h
 let quemAbriu=null;
 // O quadro vai até a barra de baixo (último evento, IP e MAC, Histórico, Opções), sem cobri-la.
 new ResizeObserver(()=>document.documentElement.style.setProperty('--rod',$('#hoje').offsetHeight+'px')).observe($('#hoje'));
-function fecha(){quemAbriu=null;if(aberto&&aberto.qual)manda({a:'parar'});aberto=null;$('#painel').hidden=true}
+function fecha(){confCorte=null;quemAbriu=null;if(aberto&&aberto.qual)manda({a:'parar'});aberto=null;$('#painel').hidden=true}
 const alarme=f=>`<div class="alarme" data-id="${f.id}"><b>Tocar um alarme quando este aparelho</b><label><input type="checkbox" id="aentrar" ${f.entrar?'checked':''}>conectar</label><label><input type="checkbox" id="asair" ${f.sair?'checked':''}>desconectar</label><small>A saída é percebida em cerca de 4 minutos, com a hora da última resposta. Celular dormindo pode parecer que saiu.</small></div>`;
 // Cabo ou Wi-Fi, segundo os Decos. Quem não aparece neles está, quase certo, no cabo direto no roteador.
 const SEMDECO=n=>(n||'').replace(/^deco\s*[-–:]\s*/i,'')||n;
@@ -324,6 +324,18 @@ const LG=f=>{const l=ligacao(f);return l?`<i class="lg ${l.quase?'quase':''}" ti
 const dados=f=>`<div class="dados"><dl>${f.det.map(([r,v],i)=>`<dt>${r}</dt><dd class="${r=='IP'||r=='MAC'?'forte':''}">${esc(v)}</dd>`).join('')}${ligacao(f)?`<dt>Conexão</dt><dd>${esc(ligacao(f).txt)}</dd>`:''}${!f.on&&GR[f.t]!='rede'?`<dt>Última conexão</dt><dd>${f.ligou?esc(txtLiga(f.ligou))+'<br><small>visto ali '+quando(f.ligou.quando)+'</small>':'não registrei em qual Deco'}</dd>`:''}<dt>Visto pela primeira vez</dt><dd>${quando(f.prim)}</dd><dt>Última resposta</dt><dd>${quando(f.ult)}</dd></dl><button class="b vazio" data-a="copiar" data-k="${f.id}">Copiar tudo</button></div>`;
 const oct=f=>+(f.ip||'').split('.').pop()||999;
 function tabela(){const L=E.fichas.toSorted((a,b)=>oct(a)-oct(b));abre(`${X}<h2>Todos os aparelhos</h2><div class="acho">${esc(E.roteador.erro||(E.roteador.quando?`Nomes lidos do roteador ${quando(E.roteador.quando)}: ${E.roteador.quantos}.`:E.roteador.tem?'Vou ler os nomes do roteador na próxima verificação.':'Posso ler os nomes que seu roteador conhece. Falta você digitar a senha dele.'))}</div><div class="acho">${E.copia.erro?esc(E.copia.erro):E.copia.quando?`Cópia dos nomes no OneDrive em dia: ${E.copia.quantos} aparelhos, conferida ${quando(E.copia.quando)}. <button class="b vazio" data-a="pastaCopia" style="margin-left:8px;padding:5px 10px;font-size:13px">Abrir a pasta</button>`:'Vou copiar os nomes para o OneDrive depois da próxima verificação.'}</div><table class="tb"><tr><th>Aparelho</th><th>IP</th><th>MAC</th><th>Fabricante da placa</th><th>Agora</th></tr>${L.map(f=>`<tr class="${f.on?'':'off'}"><td><button data-k="${f.id}">${esc(f.n)}</button></td><td class="n">${esc(f.ip)}</td><td class="n">${f.macs.map(m=>esc(m.replaceAll('-',':'))).join('<br>')}</td><td>${esc(f.fab)}</td><td>${f.on?(f.quieto?calado(f):'conectado'):esc(visto(f))}</td></tr>`).join('')}</table>`,{tabela:1});$('#painel').classList.add('tabela')}
+// Cortar a internet: quem corta é o roteador; o celular pede ao PC.
+let confCorte=null;
+function corte(f){if(f.eu||f.pc||GR[f.t]=='rede')return '';const b=(t,v,c)=>`<button class="b ${c}" data-a="cortar" data-v="${v}" data-k="${f.id}">${t}</button>`;
+ const erro=f.corte&&f.corte[0]=='!'?`<p>Não deu certo: ${esc(f.corte.slice(1))}</p>`:'';
+ if(f.corte&&!erro)return `<div class="corte"><b>${f.corte=='cortando'?'Cortando a internet…':'Liberando a internet…'}</b><p>Falando com o roteador.</p></div>`;
+ if(E.celular&&!E.pc)return `<div class="corte"><b>${f.cortado?'Internet cortada':'Cortar a internet'}</b><p>Só com o PC ligado e ao alcance, porque é ele que fala com o roteador.</p></div>`;
+ if(!E.roteador.tem)return `<div class="corte"><b>Cortar a internet</b><p>Falta a senha do roteador, em Opções${E.celular?', no PC':''}.</p></div>`;
+ if(f.cortado)return `<div class="corte on"><b>Internet cortada</b><p>Continua no Wi-Fi, mas sem internet até você liberar.</p>${erro}${b('Liberar a internet','','agua')}</div>`;
+ if(confCorte==f.id)return `<div class="corte on"><b>Cortar a internet de ${esc(f.n)}?</b><p>Continua no Wi-Fi, mas fica sem internet até você liberar aqui.</p><div class="bs">${b('Cortar agora','sim','perigo')}${b('Cancelar','nao','vazio')}</div></div>`;
+ return `<div class="corte">${erro}${b('Cortar a internet','?','vazio')}</div>`}
+let htmlCorte='';
+function poeCorte(novo){const c=$('#corte'),f=aberto&&aberto.ficha&&achar(aberto.ficha);if(!c||!f)return;const h=corte(f);if(novo||h!=htmlCorte)c.innerHTML=htmlCorte=h}
 const pistas=f=>`<h3>Pistas que encontrei</h3><ul class="pistas">${f.pistas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 function horarios(f){const D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';const dorme=['celular','relogio'].includes(f.t),S=f.sessoes,B=[];
  if(dorme){for(let i=1;i<S.length;i++)if(new Date(S[i].de)-new Date(S[i-1].ate)<3*36e5)B.push({de:S[i-1].ate,ate:S[i].de});if(f.on&&S.length)B.push({de:S.at(-1).ate,ate:new Date().toISOString()})}
@@ -340,6 +352,7 @@ function ficha(id){const f=achar(id);if(!f)return;const cz=['','baixa','média',
  const rede=GR[f.t]=='rede';
  abre(`${X}<div class="cab">${ic(f.t)}<div><h2>${esc(f.n)}</h2><span class="est ${cl}">${esc(est)}</span>${ligacao(f)?`<span class="conx">${ligacao(f).cabo?CABO:WIFI}${esc(ligacao(f).txt)}</span>`:''}</div></div>
  <div class="acho"><b>Acho que é:</b> ${esc(f.acho||'ainda estou descobrindo')}. ${f.pq?`Certeza ${cz}: ${esc(f.pq)}`:''}</div>
+ <div id="corte"></div>
  ${dados(f)}
  ${f.eu||rede?'':pistas(f)+alarme(f)}
  <label>Nome<input id="nome" maxlength="60" value="${esc(f.n)}"></label>
@@ -347,7 +360,7 @@ function ficha(id){const f=achar(id);if(!f)return;const cz=['','baixa','média',
  <div class="dois"><label>De quem é<input id="dono" maxlength="60" placeholder="Ex.: Ana" value="${esc(f.dono||'')}"></label><label>Cômodo<input id="comodo" maxlength="60" placeholder="Ex.: Sala" value="${esc(f.comodo||'')}"></label></div>
  <div class="bs"><button class="b agua" data-a="salvar" data-k="${f.id}">Salvar</button>${f.eu||rede?'':`${f.on?`<button class="b vazio" data-a="qual" data-k="${f.id}">Descobrir qual é</button>`:''}${f.st=='Visita'?'':`<button class="b vazio" data-a="Visita" data-k="${f.id}">É visita</button>`}${f.st=='NaoConheco'?'':`<button class="b vazio" data-a="NaoConheco" data-k="${f.id}">Não conheço</button>`}`}</div>
  ${f.eu||rede?'':horarios(f)}
- ${f.eu||rede||!outros.length?'':`<details><summary>É o mesmo que outro da lista</summary><p>Use quando o mesmo aparelho aparece duas vezes. As duas fichas viram uma só e isso não pode ser desfeito.</p><label>Este é, na verdade<select id="com">${outros.map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join('')}</select></label><p><button class="b vazio" data-a="juntar" data-k="${f.id}">Juntar as duas fichas</button></p></details>`}${f.t=='deco'?noDeco(f):''}`,{ficha:id})}
+ ${f.eu||rede||!outros.length?'':`<details><summary>É o mesmo que outro da lista</summary><p>Use quando o mesmo aparelho aparece duas vezes. As duas fichas viram uma só e isso não pode ser desfeito.</p><label>Este é, na verdade<select id="com">${outros.map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join('')}</select></label><p><button class="b vazio" data-a="juntar" data-k="${f.id}">Juntar as duas fichas</button></p></details>`}${f.t=='deco'?noDeco(f):''}`,{ficha:id});poeCorte(1)}
 function qual(id){const f=achar(id);if(!f){fecha();return}const e=E.observando&&E.observando.id==id?E.observando.estado:'conectado';
  if(aberto&&aberto.qual==id&&aberto.e==e&&aberto.p==f.pistas.join())return;
  abre(`${X}<div class="cab">${ic(f.t)}<div><h2>Descobrir qual é</h2><span>${esc(f.n)}</span></div></div>
@@ -362,6 +375,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(fora)quemAbriu=chave;
  if(b.className=='x'||s.a=='fechar')fecha();
  else if(['Meu','Visita','NaoConheco'].includes(s.a)){manda({a:'estado',id:s.k,v:s.a});fecha()}
+ else if(s.a=='cortar'){const f=achar(s.k);if(s.v=='?')confCorte=f.id;else if(s.v=='nao')confCorte=null;else{confCorte=null;f.corte=s.v?'cortando':'liberando';manda({a:'cortar',mac:f.macs[0],v:s.v})}poeCorte()}
  else if(s.a=='nomes')manda({a:'nomesRoteador'});
  else if(s.a=='tabela')tabela();
  else if(s.a=='net'){aberto=null;internet()}

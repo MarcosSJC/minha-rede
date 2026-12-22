@@ -167,6 +167,7 @@ internal sealed class Vigilante
     if (!Roteador.Configurado || DateTime.Now - _tentouWan < TimeSpan.FromMinutes (calmo ? 10 : 2) || EnderecoRoteador () is not { } e) return;
     _tentouWan = DateTime.Now;
     if (Roteador.LerWan (e) is not { } w) return;
+    if (Roteador.Bloqueados is { } bl) lock (_trava) _vigia.Dados.Cortados = [.. bl];
     lock (_trava)
     {
       foreach (var t in RegrasWan.Mudancas (_wan, w, _vigia.Dados.NomesWan, _vigia.Dados.Saidas))
@@ -399,6 +400,42 @@ internal sealed class Vigilante
     Editou?.Invoke ();
   }
 
+  /// <summary>Pedidos de corte em andamento ("cortando", "liberando") ou o motivo de não ter dado ("!…").</summary>
+  private readonly Dictionary<string, string> _cortes = [];
+
+  /// <summary>Corta ou libera a internet de um aparelho, no roteador. Nunca este PC, o roteador ou os Decos.</summary>
+  internal void Cortar (string mac, bool cortar)
+  {
+    string id, nome;
+    List<string> macs;
+    lock (_trava)
+    {
+      if (_vigia.Achar (mac) is not { } f || _cortes.GetValueOrDefault (f.Id) is "cortando" or "liberando") return;
+      (id, nome, macs) = (f.Id, f.NomeVisivel, f.Macs.ToList ());
+      if (cortar && (f.DeRede || macs.Contains (_vigia.Dados.RoteadorMac ?? "") || f.Palpite?.Acho == "este computador" || macs.Intersect (Rede.MacsDestePc ()).Any ()))
+        _cortes[id] = "!Este não dá para cortar: é o PC que controla o bloqueio ou um equipamento da rede.";
+      else _cortes[id] = cortar ? "cortando" : "liberando";
+      if (_cortes[id][0] == '!') id = "";
+    }
+    Mudou?.Invoke ();
+    if (id == "") return;
+    Task.Run (() =>
+    {
+      string? erro = null;
+      try { Roteador.Cortar (EnderecoRoteador () ?? throw new ErroRoteador ("Não estou na rede de casa."), macs, cortar); }
+      catch (ErroRoteador e) { erro = e.Message; }
+      catch (Exception e) { erro = "Não consegui falar com o roteador: " + e.Message; }
+      lock (_trava)
+      {
+        if (Roteador.Bloqueados is { } bl) _vigia.Dados.Cortados = [.. bl];
+        if (erro is null) { _cortes.Remove (id); _vigia.Registrar (DateTime.Now, $"Internet de {nome} {(cortar ? "cortada" : "liberada")} por você"); }
+        else _cortes[id] = "!" + erro;
+        Guardar (true);
+      }
+      Mudou?.Invoke ();
+    });
+  }
+
   /// <summary>Você mudou algum cadastro: hora de contar ao outro aparelho (PC ou celular).</summary>
   internal event Action? Editou;
 
@@ -597,6 +634,7 @@ internal sealed class Vigilante
           eu = f.Palpite?.Acho == "este computador", s = f.Palpite?.Sub, acho = f.Palpite?.Acho, pq = f.Palpite?.Porque, c = f.Palpite?.Certeza ?? 0,
           dono = f.Dono, comodo = f.Comodo, prim = f.Primeira, ult = f.Ultima, ip = f.Ip, macs = f.Macs,
           fab = Identificacao.Fabricante (f.Macs[0]) ?? (Identificacao.Privado (f.Macs[0]) ? "endereço privado" : "desconhecido"), mesmo = f.MesmoQue,
+          cortado = f.Macs.Any (_vigia.Dados.Cortados.Contains), corte = _cortes.GetValueOrDefault (f.Id), pc = f.Palpite?.Acho == "este computador",
           conta = f.Conta, entrar = f.AlarmeEntrar, sair = f.AlarmeSair, sessoes = f.Sessoes.Where (s => s.Ate > hoje.Date.AddDays (-6)),
           det = Identificacao.Detalhes (f), liga = Liga (f), ligou = f.UltimaLigacao is { } ul ? new { cabo = ul.Cabo, banda = ul.Banda, deco = ul.Deco, visitas = ul.Visitas, quando = ul.Quando } : null, pistas = Identificacao.Explicar (f.Macs[^1], _pistas.GetValueOrDefault (f.Macs[^1]))
         })

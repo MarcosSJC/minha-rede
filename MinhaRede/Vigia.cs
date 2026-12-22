@@ -86,6 +86,8 @@ internal sealed class Dados
   public Dictionary<string, string> NomesWan { get; set; } = [];
   public DateTime? UltimaBoa { get; set; }
   public List<Ficha> Fichas { get; set; } = [];
+  /// <summary>MACs com a internet cortada, da última vez que o roteador disse.</summary>
+  public HashSet<string> Cortados { get; set; } = [];
 }
 
 internal sealed record Evento (DateTime Hora, string Texto);

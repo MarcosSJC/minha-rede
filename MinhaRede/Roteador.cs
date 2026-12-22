@@ -20,7 +20,7 @@ internal sealed record EstadoWan (List<Wan> Links, bool Divide, List<string> Usa
 
 /// <summary>
 ///     Lê a lista de nomes (DHCP) do TP-Link ER605. Entra, lê e sai em seguida, porque ele aceita uma sessão por vez.
-///     Não muda nada no roteador. A senha fica em roteador.bin, cifrada pelo Windows para esta conta.
+///     Só muda uma coisa no roteador, e só quando você pede: a lista de aparelhos com a internet cortada. A senha fica em roteador.bin, cifrada pelo Windows para esta conta.
 /// </summary>
 internal sealed partial class Roteador (string pasta)
 {
@@ -80,7 +80,7 @@ internal sealed partial class Roteador (string pasta)
     try
     {
       var r = Sessao (endereco, a, p => Wans (p ("/admin/online?form=state", Dados (new { method = "get" })), p ("/admin/balance?form=balance_basic", Dados (new { method = "get" })),
-          p ("/admin/interface?form=status2", Dados (new { method = "get" }))), out _);
+          p ("/admin/interface?form=status2", Dados (new { method = "get" }))), out _, LerBloqueio);
       (QuandoWan, ErroWan) = (DateTime.Now, null);
       return r;
     }
@@ -90,6 +90,71 @@ internal sealed partial class Roteador (string pasta)
       if (e.Senha) Esquecer ();
       return null;
     }
+  }
+
+  // ---------- Cortar a internet de um aparelho (Firewall > MAC Filtering do ER605) ----------
+  /// <summary>Quem está com a internet cortada, segundo o roteador. Null: ainda não li.</summary>
+  internal HashSet<string>? Bloqueados { get; private set; }
+
+  private const string Filtro = "/admin/mac_filter?form=";
+
+  private static JsonElement Certo (JsonElement r) =>
+      Codigo (r) == "0" ? r.GetProperty ("result") : throw new ErroRoteador ($"O roteador não aceitou o pedido de bloqueio (código {Codigo (r)}).");
+
+  private static List<(string Mac, string Nome)> ListaBloqueio (Func<string, string, JsonElement> p) =>
+      Certo (p (Filtro + "black_list", Dados (new { method = "get", @params = new { } }))) is { ValueKind: JsonValueKind.Array } l // vazia vem como {}
+          ? l.EnumerateArray ().Select (x => (x.GetProperty ("mac").GetString ()!.ToUpperInvariant ().Replace (':', '-'), x.GetProperty ("name").GetString ()!)).ToList () : [];
+
+  private static JsonElement ModoBloqueio (Func<string, string, JsonElement> p) => Certo (p (Filtro + "mode", Dados (new { method = "get", @params = new { } })));
+
+  private bool LerBloqueio (Func<string, string, JsonElement> p)
+  {
+    try
+    {
+      var m = ModoBloqueio (p);
+      Bloqueados = m.GetProperty ("enable").GetString () == "on" && m.GetProperty ("filter_mode").GetString () == "black" ? ListaBloqueio (p).Select (x => x.Mac).ToHashSet () : [];
+      return true;
+    }
+    catch (Exception e) when (e is ErroRoteador || DeRede (e)) { return false; } // roteador sem essa função: o resto continua valendo
+  }
+
+  /// <summary>Corta ou libera a internet destes MACs e confere no roteador se ficou mesmo assim.</summary>
+  internal void Cortar (string endereco, IReadOnlyCollection<string> macs, bool cortar)
+  {
+    if (Abrir () is not { } a) throw new ErroRoteador ("Falta a senha do roteador. Digite em Opções.");
+    try
+    {
+      Sessao (endereco, a, p =>
+      {
+        void Ligar (JsonElement m, string v) => Certo (p (Filtro + "mode", Dados (new { method = "set", @params = new { enable = v, filter_mode = "black", interfaces = m.GetProperty ("interfaces") } })));
+        var modo = ModoBloqueio (p);
+        var ligado = modo.GetProperty ("enable").GetString () == "on";
+        if (modo.GetProperty ("filter_mode").GetString () != "black") throw new ErroRoteador ("O filtro do roteador está no modo \"só os permitidos\". Não mexi, para não derrubar ninguém.");
+        var lista = ListaBloqueio (p);
+        if (cortar)
+        {
+          // Lista já preenchida com o filtro desligado: ligar cortaria também esses outros.
+          if (!ligado && lista.Any (x => !macs.Contains (x.Mac))) throw new ErroRoteador ("Já há outros aparelhos na lista de bloqueio do roteador, que está desligada. Não mexi, para não cortar a internet deles.");
+          foreach (var mac in macs.Where (m => lista.All (x => x.Mac != m)))
+            Certo (p (Filtro + "black_list", Dados (new { method = "add", @params = new { index = 0, old = "add", @new = new { name = "MR" + mac.Replace ("-", ""), mac }, key = "add" } })));
+          if (!ligado) Ligar (modo, "on");
+        }
+        else
+        {
+          while (lista.FindIndex (x => macs.Contains (x.Mac)) is >= 0 and var i)
+          {
+            Certo (p (Filtro + "black_list", Dados (new { method = "delete", @params = new { key = lista[i].Nome, index = i.ToString () } })));
+            var agora = ListaBloqueio (p);
+            if (agora.Count >= lista.Count) throw new ErroRoteador ("O roteador não tirou o aparelho da lista de bloqueio.");
+            lista = agora;
+          }
+          if (ligado && lista.Count == 0) Ligar (modo, "off"); // deixa o roteador como estava antes do primeiro corte
+        }
+        if (!LerBloqueio (p) || macs.Any (m => Bloqueados!.Contains (m) != cortar)) throw new ErroRoteador ("Pedi ao roteador, mas ao conferir ele não tinha mudado.");
+        return 0;
+      }, out _);
+    }
+    catch (ErroRoteador e) when (e.Senha) { Esquecer (); throw; }
   }
 
   internal static EstadoWan Wans (JsonElement estado, JsonElement divisao, JsonElement? portas = null)
@@ -124,7 +189,7 @@ internal sealed partial class Roteador (string pasta)
   }
 
   /// <summary>Entra, faz o trabalho e sai logo: enquanto o app está dentro, ninguém mais consegue entrar.</summary>
-  private T Sessao<T> (string endereco, Acesso a, Func<Func<string, string, JsonElement>, T> trabalho, out string certificado)
+  private T Sessao<T> (string endereco, Acesso a, Func<Func<string, string, JsonElement>, T> trabalho, out string certificado, Func<Func<string, string, JsonElement>, bool>? depois = null)
   {
     lock (_trava)
     {
@@ -174,7 +239,7 @@ internal sealed partial class Roteador (string pasta)
         chave = Achar (entrada, "stok") ?? throw new ErroRoteador ("O roteador respondeu de um jeito que eu não conheço.");
         _recusas = 0;
         T r;
-        try { r = trabalho (Pedir); }
+        try { r = trabalho (Pedir); depois?.Invoke (Pedir); }
         finally { try { Pedir ("/admin/system?form=logout", Dados (new { method = "set" })); } catch (Exception e) when (DeRede (e)) { /* a sessão expira sozinha */ } }
         certificado = visto;
         return r;
@@ -260,7 +325,7 @@ internal sealed class SenhaRoteador : Form
     var roxo = Color.FromArgb (0x62, 0, 0xEE);
 
     Label L (string t, int y, int h, Color? cor = null) => new () { Text = t, Bounds = new Rectangle (P (20), P (y), P (380), P (h)), ForeColor = cor ?? Color.FromArgb (0x21, 0x21, 0x21), UseMnemonic = false };
-    var texto = L ("Digite o usuário e a senha da página do roteador. O app só lê a lista de nomes, não muda nada. A senha fica cifrada neste PC.", 14, 62);
+    var texto = L ("Digite o usuário e a senha da página do roteador. O app lê nomes e o estado da internet, e só muda algo quando você manda cortar a internet de um aparelho. A senha fica cifrada neste PC.", 14, 62);
     var usuario = new TextBox { Bounds = new Rectangle (P (20), P (104), P (380), P (28)), Text = rot.Usuario ?? "admin", MaxLength = 64 };
     var senha = new TextBox { Bounds = new Rectangle (P (20), P (164), P (380), P (28)), UseSystemPasswordChar = true, MaxLength = 64 };
     var estado = L (rot.Erro ?? (rot.Configurado ? "Senha já guardada. Digite outra só se ela mudou." : "Antes, saia da página do roteador no navegador (Logout)."), 202, 62, Color.FromArgb (0x4A, 0x58, 0x68));

@@ -7,7 +7,7 @@ App para Windows que mostra quem está conectado na rede de casa, de um jeito be
 - Identifica os aparelhos pelo que eles mesmos dizem na rede (DHCP, mDNS, SSDP, NetBIOS) e pela base de fabricantes de placas.
 - Alarmes: aparelho novo na rede e, por aparelho, quando ele entra ou sai. Celular dormindo não conta como saída antes de 3 horas.
 - Internet: acompanha cada saída (por exemplo, duas operadoras num roteador com balanceamento) e registra quedas.
-- TP-Link ER605 (opcional): com a senha do roteador, lê os nomes dos aparelhos e o estado de cada internet. Só lê, não muda nada.
+- TP-Link ER605 (opcional): com a senha do roteador, lê os nomes dos aparelhos e o estado de cada internet. Só muda algo quando você manda cortar (ou liberar) a internet de um aparelho, pelo MAC Filtering.
 - TP-Link Deco (opcional): com a senha dos Decos, mostra se cada aparelho está no cabo ou no Wi-Fi (2,4 ou 5 GHz) e em qual Deco.
 - As senhas ficam cifradas pelo Windows (DPAPI), só neste PC, em %APPDATA%\MinhaRede.
 - Fica na área de notificação; opções para iniciar com o Windows e iniciar só como ícone.
