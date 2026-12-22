@@ -29,6 +29,7 @@ internal sealed class Vigilante
   internal Decos Decos { get; }
   private LeituraDecos? _ligacoes;
   private DateTime _tentouDecos;
+  private volatile bool _chegouAlguem;
   private readonly Copia _copia;
   private readonly RegrasInternet _net;
   internal string? PastaCopia => _copia.Pasta;
@@ -107,20 +108,33 @@ internal sealed class Vigilante
 #if ANDROID
     Rede.Aprender (r);
 #endif
-    lock (_trava) _ligacoes = r;
+    Ligar (r);
     Mudou?.Invoke ();
   }
 
-  /// <summary>Cabo ou Wi-Fi e em qual Deco: a cada 2 min (15 se deu erro). Só lê.</summary>
+  /// <summary>Guarda na ficha de cada um onde está ligado, para continuar sabendo depois que ele sair.</summary>
+  private void Ligar (LeituraDecos r)
+  {
+    lock (_trava)
+    {
+      _ligacoes = r;
+      foreach (var (mac, l) in r.Clientes)
+        if (_vigia.Achar (mac) is { } f)
+          f.UltimaLigacao = new (NomeDoDeco (l.DecoMac), l.Cabo, l.Banda, l.Visitas, DateTime.Now);
+    }
+  }
+
+  /// <summary>Cabo ou Wi-Fi e em qual Deco: a cada 2 min (15 se deu erro), ou logo que alguém conecta, porque ele pode sair em seguida. Só lê.</summary>
   private void LerDecos ()
   {
-    if (!Decos.Configurado || DateTime.Now - _tentouDecos < TimeSpan.FromMinutes (Decos.Erro is null ? 2 : 15)) return;
+    if (!Decos.Configurado || DateTime.Now - _tentouDecos < (Decos.Erro is not null ? TimeSpan.FromMinutes (15) : _chegouAlguem ? TimeSpan.FromSeconds (40) : TimeSpan.FromMinutes (2))) return;
+    _chegouAlguem = false;
     _tentouDecos = DateTime.Now;
     if (Decos.Ler (EnderecosDecos ()) is not { } r) return;
 #if ANDROID
     Rede.Aprender (r);
 #endif
-    lock (_trava) _ligacoes = r;
+    Ligar (r);
   }
 
   /// <summary>O MAC que o Deco usa para si pode diferir no último número do que aparece na rede.</summary>
@@ -310,6 +324,8 @@ internal sealed class Vigilante
       if (_vigia.Dados.Fichas.Count == 0 && _copia.Ler (roteador) is { } c) _vigia.Recuperar (c, DateTime.Now);
       var novos = _vigia.Presenca (macs, meus, roteador, DateTime.Now);
       _lerRoteador |= novos.Count > 0;
+      // Entrou agora (novo ou de volta): lê os Decos já.
+      _chegouAlguem |= _vigia.Dados.Fichas.Any (f => f.Presente && !f.DeRede && f.Sessoes.Count > 0 && DateTime.Now - f.Sessoes[^1].De < TimeSpan.FromSeconds (30));
       (_situacao, _falhas) = ("ok", 0);
       _macDoIp = macs.GroupBy (m => m.Value).ToDictionary (g => g.Key, g => g.First ().Key);
       foreach (var ip in _semMac.Keys.Except (semMac).ToList ()) _semMac.Remove (ip);
@@ -582,7 +598,7 @@ internal sealed class Vigilante
           dono = f.Dono, comodo = f.Comodo, prim = f.Primeira, ult = f.Ultima, ip = f.Ip, macs = f.Macs,
           fab = Identificacao.Fabricante (f.Macs[0]) ?? (Identificacao.Privado (f.Macs[0]) ? "endereço privado" : "desconhecido"), mesmo = f.MesmoQue,
           conta = f.Conta, entrar = f.AlarmeEntrar, sair = f.AlarmeSair, sessoes = f.Sessoes.Where (s => s.Ate > hoje.Date.AddDays (-6)),
-          det = Identificacao.Detalhes (f), liga = Liga (f), pistas = Identificacao.Explicar (f.Macs[^1], _pistas.GetValueOrDefault (f.Macs[^1]))
+          det = Identificacao.Detalhes (f), liga = Liga (f), ligou = f.UltimaLigacao is { } ul ? new { cabo = ul.Cabo, banda = ul.Banda, deco = ul.Deco, visitas = ul.Visitas, quando = ul.Quando } : null, pistas = Identificacao.Explicar (f.Macs[^1], _pistas.GetValueOrDefault (f.Macs[^1]))
         })
       };
     }

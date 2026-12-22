@@ -22,6 +22,16 @@ Vigia Pronto ()
   return v;
 }
 
+{
+  var u = Pronto ();
+  u.Achar (TV)!.UltimaLigacao = new ("Deco - Sala", false, "5 GHz", false, t0);
+  for (var i = 1; i < 9; i++) u.Presenca (M (R, PC), eu, R, t0.AddMinutes (i));
+  Ok ("ao sair, registra em qual Deco estava", u.Eventos.Any (e => e.Texto.Contains ("saiu (última resposta às 10h00, no Deco Sala)")) && u.Achar (TV)!.UltimaLigacao is not null);
+  var w = Pronto ();
+  w.Achar (TV)!.UltimaLigacao = new ("Deco - Sala", false, null, false, t0.AddDays (-1));
+  for (var i = 1; i < 9; i++) w.Presenca (M (R, PC), eu, R, t0.AddMinutes (i));
+  Ok ("Deco de outra vez não entra no registro", w.Eventos.Any (e => e.Texto.EndsWith ("saiu (última resposta às 10h00)")));
+}
 var c = new Vigia (new Dados ());
 Ok ("censo: todos novos, nenhum aviso", c.Presenca (M (R, TV, CEL, PC), eu, R, t0).Count == 4 && c.Avisos (t0).Count == 0);
 Ok ("roteador e este PC já confirmados; os outros não", c.Dados.Fichas.Count (f => f.Estado == Estado.Meu) == 2);

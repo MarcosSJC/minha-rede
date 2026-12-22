@@ -38,6 +38,9 @@ internal sealed class Ficha
   /// <summary>Quando você mudou o cadastro (nome, dono, cômodo, tipo, alarmes) pela última vez: vale o mais novo entre PC e celular.</summary>
   public DateTime? Editado { get; set; }
 
+  /// <summary>O último Deco (ou cabo) em que os Decos viram este aparelho. Continua guardado depois que ele sai.</summary>
+  public UltimaLigacao? UltimaLigacao { get; set; }
+
   [JsonIgnore] public string NomeVisivel => Nome ?? Palpite?.Nome ?? "Aparelho sem nome";
   [JsonIgnore] public string TipoVisivel => Tipo ?? Palpite?.Tipo ?? "outro";
   [JsonIgnore] public bool Conta => !DeRede && (ContaPessoa ?? TipoVisivel == "celular"
@@ -48,6 +51,8 @@ internal sealed class Ficha
   /// <summary>Calado há mais de meia hora, mas ainda não dá para dizer que saiu.</summary>
   internal bool Quieto (DateTime agora) => Presente && Dorme && agora - Ultima >= Vigia.EsperaMovel;
 }
+
+internal sealed record UltimaLigacao (string? Deco, bool Cabo, string? Banda, bool Visitas, DateTime Quando);
 
 internal sealed class Periodo
 {
@@ -155,7 +160,7 @@ internal sealed class Vigia (Dados dados)
       if (f.AlarmeEntrar || f.AlarmeSair ? f.Faltas > 1 && agora - f.Ultima >= EsperaAlarme : movel ? f.Faltas > 1 && agora - f.Ultima >= (f.Dorme ? EsperaDormindo : EsperaMovel) : f.Faltas >= FaltasFixo)
       {
         f.Presente = false;
-        Registrar (agora, $"{f.NomeVisivel} saiu (última resposta {Quando (f.Ultima, agora)})");
+        Registrar (agora, $"{f.NomeVisivel} saiu (última resposta {Quando (f.Ultima, agora)}{Onde (f)})");
         if (f.AlarmeSair) _alarmes.Add (new ($"{f.NomeVisivel} desconectou", $"Respondeu pela última vez {Quando (f.Ultima, agora)}."));
       }
     }
@@ -165,6 +170,12 @@ internal sealed class Vigia (Dados dados)
     _primeiroCiclo = false;
     return novos;
   }
+
+  /// <summary>Onde estava ligado antes de sair; só se a leitura é desta última vez em que esteve conectado.</summary>
+  private static string Onde (Ficha f) =>
+      f.UltimaLigacao is { Deco: { } d } u && (f.Sessoes.Count == 0 || u.Quando >= f.Sessoes[^1].De.AddMinutes (-1)) ? $", no Deco {SemDeco (d)}" : "";
+
+  internal static string SemDeco (string n) => System.Text.RegularExpressions.Regex.Replace (n, @"^deco\s*[-–:]\s*", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
   internal void Identificar (string mac, Palpite p)
   {
@@ -217,6 +228,7 @@ internal sealed class Vigia (Dados dados)
     if (a is null || b is null || a == b) return;
     b.Macs = b.Macs.Union (a.Macs).ToList ();
     if (a.Ultima >= b.Ultima) (b.Ultima, b.Ip, b.Palpite) = (a.Ultima, a.Ip, a.Palpite ?? b.Palpite);
+    if (a.UltimaLigacao is { } ul && (b.UltimaLigacao is null || ul.Quando > b.UltimaLigacao.Quando)) b.UltimaLigacao = ul;
     b.Presente |= a.Presente;
     b.Pistas = a.Pistas ?? b.Pistas;
     b.AlarmeEntrar |= a.AlarmeEntrar;
