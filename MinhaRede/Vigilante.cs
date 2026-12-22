@@ -119,6 +119,7 @@ internal sealed class Vigilante
     lock (_trava)
     {
       (_ligacoes, _quandoLigacoes) = (r, DateTime.Now);
+      _vigia.LeituraDosDecos ([.. r.Clientes.Keys]);
       foreach (var (mac, l) in r.Clientes)
         if (_vigia.Achar (mac) is { } f)
           f.UltimaLigacao = new (NomeDoDeco (l.DecoMac), l.Cabo, l.Banda, l.Visitas, DateTime.Now);

@@ -99,6 +99,8 @@ internal sealed class Vigia (Dados dados)
 {
   private const int FaltasFixo = 5;
   internal static readonly TimeSpan EsperaMovel = TimeSpan.FromMinutes (30);
+  /// <summary>Se os Decos também dizem que ele não está no Wi-Fi, não precisa da meia hora.</summary>
+  internal static readonly TimeSpan EsperaDecos = TimeSpan.FromMinutes (5);
   /// <summary>Com alarme ligado, o app conclui mais cedo que o aparelho saiu.</summary>
   private static readonly TimeSpan EsperaAlarme = TimeSpan.FromMinutes (3);
 
@@ -120,6 +122,18 @@ internal sealed class Vigia (Dados dados)
     foreach (var f in dados.Fichas.Where (f => f.Dorme && !f.Macs.Any (macs.ContainsKey)))
       if (f.Macs.LastOrDefault (noDeco.Contains) is { } m) macs[m] = f.Ip;
   }
+
+  private readonly Dictionary<string, int> _semDeco = [];
+
+  /// <summary>Conta em quantas leituras seguidas dos Decos cada celular não apareceu. Leitura vazia não prova nada.</summary>
+  internal void LeituraDosDecos (IReadOnlyCollection<string> noDeco)
+  {
+    if (noDeco.Count == 0) return;
+    foreach (var f in dados.Fichas.Where (f => f.Dorme))
+      _semDeco[f.Id] = f.Macs.Any (noDeco.Contains) ? 0 : _semDeco.GetValueOrDefault (f.Id) + 1;
+  }
+
+  private bool ForaDosDecos (Ficha f, DateTime agora) => f.Dorme && _semDeco.GetValueOrDefault (f.Id) >= 2 && agora - f.Ultima >= EsperaDecos;
 
   /// <summary>Uma varredura válida (o roteador respondeu). Devolve os MACs que nunca tinham aparecido.</summary>
   internal List<string> Presenca (Dictionary<string, string> macs, HashSet<string> destePc, string roteador, DateTime agora)
@@ -162,7 +176,7 @@ internal sealed class Vigia (Dados dados)
     {
       f.Faltas++;
       var movel = f.TipoVisivel is "celular" or "relogio" or "leitor" or "notebook" or "outro" || f.Palpite is null;
-      if (f.AlarmeEntrar || f.AlarmeSair ? f.Faltas > 1 && agora - f.Ultima >= EsperaAlarme : movel ? f.Faltas > 1 && agora - f.Ultima >= EsperaMovel : f.Faltas >= FaltasFixo)
+      if (f.AlarmeEntrar || f.AlarmeSair ? f.Faltas > 1 && agora - f.Ultima >= EsperaAlarme : movel ? f.Faltas > 1 && (agora - f.Ultima >= EsperaMovel || ForaDosDecos (f, agora)) : f.Faltas >= FaltasFixo)
       {
         f.Presente = false;
         Registrar (agora, $"{f.NomeVisivel} saiu (última resposta {Quando (f.Ultima, agora)}{Onde (f)})");

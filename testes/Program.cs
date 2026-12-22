@@ -59,6 +59,18 @@ foreach (var min in new[] { 20, 40, 41, 150 })
   v.Presenca (soma, eu, R, t0.AddMinutes (min));
 }
 Ok ("celular dormindo que o Deco ainda vê: continua conectado", v.Achar (CEL)!.Presente && !v.Eventos.Any (e => e.Texto.Contains ("saiu")));
+v = Pronto (); v.LeituraDosDecos ([TV]);
+v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (6)); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (7));
+Ok ("uma leitura dos Decos sem ele: ainda espera", v.Achar (CEL)!.Presente);
+v.LeituraDosDecos ([]); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (8));
+Ok ("leitura vazia dos Decos não conta", v.Achar (CEL)!.Presente);
+v.LeituraDosDecos ([TV, CEL]); v.LeituraDosDecos ([TV]); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (9));
+Ok ("reapareceu no Deco: a contagem recomeça", v.Achar (CEL)!.Presente);
+v.LeituraDosDecos ([TV]); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (10));
+Ok ("duas leituras seguidas sem ele e calado 5 min: saiu, com a hora da última resposta", !v.Achar (CEL)!.Presente && v.Eventos.Any (e => e.Texto.Contains ("saiu (última resposta às 10h00)")));
+v = Pronto (); v.LeituraDosDecos ([TV]); v.LeituraDosDecos ([TV]);
+v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (2)); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (3));
+Ok ("sem os Decos, mas calado há só 3 min: espera", v.Achar (CEL)!.Presente);
 var soTv = M (R, PC); v.SomarDecos (soTv, [TV, "AA-AA-AA-AA-AA-01"]);
 Ok ("o Deco só vale para celular e relógio já conhecidos", soTv.Count == 2);
 var vr = new Vigia (Pronto ().Dados); vr.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (25));
