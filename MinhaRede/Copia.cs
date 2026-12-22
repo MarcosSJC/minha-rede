@@ -1,5 +1,7 @@
 using System.Text.Json;
+#if !ANDROID
 using Microsoft.Win32;
+#endif
 
 namespace MinhaRede;
 
@@ -19,9 +21,13 @@ internal sealed class Copia (string? pasta)
   /// <summary>Só o OneDrive pessoal. O do trabalho nunca: são dados da família.</summary>
   internal static string? PastaPessoal ()
   {
+#if ANDROID
+    return null;
+#else
     using var k = Registry.CurrentUser.OpenSubKey (@"Software\Microsoft\OneDrive\Accounts\Personal");
     var p = k?.GetValue ("UserFolder") as string ?? Environment.GetEnvironmentVariable ("OneDriveConsumer");
     return Directory.Exists (p) ? Path.Combine (p, "Aplicativos", "Minha Rede") : null;
+#endif
   }
 
   private static string Arquivo (string roteador) => $"nomes-{roteador.Replace ("-", "")[^6..]}";

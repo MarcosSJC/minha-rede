@@ -52,7 +52,7 @@ internal sealed partial class Roteador (string pasta)
     var r = Ler (endereco, new (usuario, senha, ""), out var cert);
     Directory.CreateDirectory (pasta);
     var claro = JsonSerializer.SerializeToUtf8Bytes (new Acesso (usuario, senha, cert));
-    File.WriteAllBytes (Arquivo, ProtectedData.Protect (claro, null, DataProtectionScope.CurrentUser));
+    File.WriteAllBytes (Arquivo, Cofre.Fechar (claro));
     CryptographicOperations.ZeroMemory (claro);
     return r;
   }
@@ -65,7 +65,7 @@ internal sealed partial class Roteador (string pasta)
 
   private Acesso? Abrir ()
   {
-    try { return File.Exists (Arquivo) ? JsonSerializer.Deserialize<Acesso> (ProtectedData.Unprotect (File.ReadAllBytes (Arquivo), null, DataProtectionScope.CurrentUser)) : null; }
+    try { return File.Exists (Arquivo) ? JsonSerializer.Deserialize<Acesso> (Cofre.Abrir (File.ReadAllBytes (Arquivo))) : null; }
     catch (Exception e) when (e is CryptographicException or IOException or JsonException) { return null; }
   }
 
@@ -238,6 +238,7 @@ internal sealed partial class Roteador (string pasta)
   private static partial Regex UmMac ();
 }
 
+#if !ANDROID
 /// <summary>Janela da senha. Fica fora da página para a senha não passar por ela.</summary>
 internal sealed class SenhaRoteador : Form
 {
@@ -302,3 +303,4 @@ internal sealed class SenhaRoteador : Form
     Shown += (_, _) => senha.Focus ();
   }
 }
+#endif

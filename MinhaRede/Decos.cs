@@ -8,7 +8,7 @@ namespace MinhaRede;
 internal sealed record AcessoDecos (string Senha, string Endereco, string Certificado);
 
 /// <summary>Como um aparelho está ligado, segundo os Decos.</summary>
-internal sealed record Ligacao (bool Cabo, string? Banda, string? DecoMac, bool Visitas);
+internal sealed record Ligacao (bool Cabo, string? Banda, string? DecoMac, bool Visitas, string? Ip = null);
 
 internal sealed record LeituraDecos (Dictionary<string, Ligacao> Clientes, Dictionary<string, string> Nomes);
 
@@ -55,7 +55,7 @@ internal sealed class Decos (string pasta)
       catch (ErroRoteador x) when (!x.Senha) { ultimo = x; continue; }
       Directory.CreateDirectory (pasta);
       var claro = JsonSerializer.SerializeToUtf8Bytes (new AcessoDecos (senha, e, cert));
-      File.WriteAllBytes (Arquivo, ProtectedData.Protect (claro, null, DataProtectionScope.CurrentUser));
+      File.WriteAllBytes (Arquivo, Cofre.Fechar (claro));
       CryptographicOperations.ZeroMemory (claro);
       (Quando, Erro) = (DateTime.Now, null);
       return (r, e);
@@ -71,7 +71,7 @@ internal sealed class Decos (string pasta)
 
   private AcessoDecos? Abrir ()
   {
-    try { return File.Exists (Arquivo) ? JsonSerializer.Deserialize<AcessoDecos> (ProtectedData.Unprotect (File.ReadAllBytes (Arquivo), null, DataProtectionScope.CurrentUser)) : null; }
+    try { return File.Exists (Arquivo) ? JsonSerializer.Deserialize<AcessoDecos> (Cofre.Abrir (File.ReadAllBytes (Arquivo))) : null; }
     catch (Exception e) when (e is CryptographicException or IOException or JsonException) { return null; }
   }
 
@@ -198,7 +198,7 @@ internal sealed class Decos (string pasta)
       var banda = cabo ? null : con.Contains ("2_4") || con.Contains ("2.4") ? "2,4 GHz" : con.Contains ('5') ? "5 GHz" : con.Contains ('6') ? "6 GHz" : null;
       var deco = Texto (c, "access_host") ?? Texto (c, "device_mac") ?? Texto (c, "access_device");
       // access_host vem como "1" neste modelo: só vale se for um MAC de verdade.
-      r[Mac (m)] = new (cabo, banda, deco is not null && System.Text.RegularExpressions.Regex.IsMatch (deco, "^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$") ? Mac (deco) : null, (Texto (c, "interface") ?? "") == "guest");
+      r[Mac (m)] = new (cabo, banda, deco is not null && System.Text.RegularExpressions.Regex.IsMatch (deco, "^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$") ? Mac (deco) : null, (Texto (c, "interface") ?? "") == "guest", Texto (c, "ip"));
     }
     return new (r, nomes);
   }
@@ -291,6 +291,7 @@ internal sealed class CifraDeco
 }
 
 /// <summary>Janela da senha dos Decos. Fica fora da página para a senha não passar por ela.</summary>
+#if !ANDROID
 internal sealed class SenhaDecos : Form
 {
   internal SenhaDecos (Decos decos, Func<List<string>> enderecos, Action<LeituraDecos> leu)
@@ -353,3 +354,4 @@ internal sealed class SenhaDecos : Form
     Shown += (_, _) => senha.Focus ();
   }
 }
+#endif

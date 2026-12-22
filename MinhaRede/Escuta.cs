@@ -12,7 +12,9 @@ internal sealed class Escuta (Action<string, Pistas> pediuEndereco, Action<strin
 {
   internal void Iniciar ()
   {
+#if !ANDROID // no celular a porta 67 é proibida
     new Thread (() => Repetir (Dhcp)) { IsBackground = true, Name = "Dhcp" }.Start ();
+#endif
     new Thread (() => Repetir (Mdns)) { IsBackground = true, Name = "Mdns" }.Start ();
   }
 

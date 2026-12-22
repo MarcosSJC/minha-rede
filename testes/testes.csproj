@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\MinhaRede\Rede.cs;..\MinhaRede\Descoberta.cs;..\MinhaRede\Identificacao.cs;..\MinhaRede\Vigia.cs;..\MinhaRede\Internet.cs;..\MinhaRede\Copia.cs;..\MinhaRede\Escuta.cs;..\MinhaRede\Roteador.cs;..\MinhaRede\Decos.cs" />
+    <Compile Include="..\MinhaRede\Rede.cs;..\MinhaRede\Descoberta.cs;..\MinhaRede\Identificacao.cs;..\MinhaRede\Vigia.cs;..\MinhaRede\Internet.cs;..\MinhaRede\Copia.cs;..\MinhaRede\Escuta.cs;..\MinhaRede\Roteador.cs;..\MinhaRede\Decos.cs;..\MinhaRede\Cofre.cs" />
     <EmbeddedResource Include="..\MinhaRede\fabricantes.gz" LogicalName="fabricantes.gz" />
   </ItemGroup>
 </Project>

@@ -48,6 +48,9 @@ internal sealed class Vigilante
     foreach (var f in _vigia.Dados.Fichas) if (f.Pistas is { } p) _pistas[f.Macs[^1]] = p;
     // Ao abrir, ninguém está "presente" até responder. Isso não registra saída nem chegada.
     if (_vigia.Dados.Fichas.Count > 0) _situacao = "retrato";
+#if ANDROID
+    Rede.Aprender (_vigia.Dados);
+#endif
     // Os Decos respondem rápido: lê já na abertura, sem esperar o roteador.
     Task.Run (() => { LerDecos (); Mudou?.Invoke (); });
   }
@@ -89,7 +92,7 @@ internal sealed class Vigilante
   {
     lock (_trava)
     {
-      var l = _vigia.Dados.Fichas.Where (f => f.TipoVisivel == "deco" && f.Presente && IPAddress.TryParse (f.Ip, out _))
+      var l = _vigia.Dados.Fichas.Where (f => f.TipoVisivel == "deco" && (f.Presente || OperatingSystem.IsAndroid ()) && IPAddress.TryParse (f.Ip, out _))
           .OrderBy (f => IPAddress.Parse (f.Ip).GetAddressBytes ()[3]).Select (f => "https://" + f.Ip).ToList ();
       if (Decos.Endereco is { } e) { l.Remove (e); l.Insert (0, e); }
       return l;
@@ -98,6 +101,9 @@ internal sealed class Vigilante
 
   internal void DosDecos (LeituraDecos r)
   {
+#if ANDROID
+    Rede.Aprender (r);
+#endif
     lock (_trava) _ligacoes = r;
     Mudou?.Invoke ();
   }
@@ -107,7 +113,11 @@ internal sealed class Vigilante
   {
     if (!Decos.Configurado || DateTime.Now - _tentouDecos < TimeSpan.FromMinutes (Decos.Erro is null ? 2 : 15)) return;
     _tentouDecos = DateTime.Now;
-    if (Decos.Ler () is { } r) lock (_trava) _ligacoes = r;
+    if (Decos.Ler () is not { } r) return;
+#if ANDROID
+    Rede.Aprender (r);
+#endif
+    lock (_trava) _ligacoes = r;
   }
 
   /// <summary>O MAC que o Deco usa para si pode diferir no último número do que aparece na rede.</summary>
