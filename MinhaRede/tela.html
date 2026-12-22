@@ -108,7 +108,7 @@ details{border-top:1px solid var(--linha);padding-top:10px}summary{cursor:pointe
 .hoje label{display:flex;gap:7px;align-items:center;cursor:pointer}.hoje input,.lista input{accent-color:var(--agua);width:17px;height:17px}
 .lista{display:flex;flex-direction:column;gap:2px}.lista label{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;padding:4px 0}
 .lista input{display:inline;width:18px;margin:0}.lista .ic{width:40px;height:33px;flex:none}.lista small{color:var(--mudo)}
-.lista p{margin:0;padding:5px 0;border-bottom:1px solid #eef2f7;user-select:text}.lista em{font-style:normal;font-weight:600;margin-right:8px}
+.desde{margin:2px 0 10px;font-size:16px}.desde b{color:var(--roxo2)}.obs{display:block;margin-top:8px;color:var(--mudo)}.lista p{margin:0;padding:5px 0;border-bottom:1px solid #eef2f7;user-select:text}.lista em{font-style:normal;font-weight:600;margin-right:8px}
 .painel dd{user-select:text}
 .vazio-ilha{color:var(--mudo);font-size:14px}
 .gira{animation:gira 1.4s linear infinite;transform-origin:center}@keyframes gira{to{transform:rotate(360deg)}}
@@ -264,7 +264,10 @@ function opcoes(){fixo(`${X}<h2>Opções</h2><div class="lista opcs"><label><inp
 const SINO='<svg class="sino" viewBox="0 0 24 24" role="img" aria-label="Alarme ligado"><path d="M12 2a7 7 0 0 0-7 7v5l-2 4h18l-2-4V9a7 7 0 0 0-7-7zM9.500 20a2.500 2.500 0 0 0 5 0z" fill="#6200EE"/></svg>';
 const DC=(L,c)=>c=='cima'&&!L.length?'<div class="decos cima"></div>':L.length?`<div class="decos ${c}">${L.map(f=>`<button class="dc ${f.on?'':'off'}" data-k="${f.id}" title="${esc(f.n)} · ${esc(f.ip)}"><i class="pulso">${ic('deco')}</i><span>${esc(f.n.replace(/^deco\s*[-–:]\s*/i,'')||f.n)}${noDecoN(f)}</span></button>`).join('')}</div>`:'';
 // Desde quando está conectado sem sair: para celular e relógio, sono de até 3 h não conta como saída.
-function conectadoDesde(f){const S=f.sessoes||[],g=['celular','relogio'].includes(f.t)?3*36e5:0;if(!S.length)return +new Date(f.ult);let i=S.length-1;while(i>0&&new Date(S[i].de)-new Date(S[i-1].ate)<=g)i--;return +new Date(S[i].de)}
+// Sumiu e voltou em até meia hora (com folga de 5 min, porque o celular dormindo acorda a cada 30 e poucos): é descanso, não saída.
+const PAUSA=35*6e4;
+const juntas=S=>S.reduce((l,s)=>{const u=l.at(-1);if(u&&new Date(s.de)-new Date(u.ate)<=PAUSA){if(new Date(s.ate)>new Date(u.ate))u.ate=s.ate}else l.push({de:s.de,ate:s.ate});return l},[]);
+function conectadoDesde(f){const S=f.sessoes||[],g=['celular','relogio'].includes(f.t)?3*36e5:PAUSA;if(!S.length)return +new Date(f.ult);let i=S.length-1;while(i>0&&new Date(S[i].de)-new Date(S[i-1].ate)<=g)i--;return +new Date(S[i].de)}
 // Nos quadros: primeiro os que saíram (há mais tempo antes), depois os conectados há mais tempo.
 const ORDEM=(a,b)=>a.on-b.on||(a.on?conectadoDesde(a)-conectadoDesde(b):new Date(a.ult)-new Date(b.ult));
 const casaDesde=p=>Math.min(...E.fichas.filter(f=>f.on&&f.conta&&(f.dono||'').trim().toLowerCase()==p.nome.toLowerCase()).map(conectadoDesde),Infinity);
@@ -343,14 +346,18 @@ function corte(f){if(f.eu||f.pc||GR[f.t]=='rede')return '';const b=(t,v,c)=>`<bu
 let htmlCorte='';
 function poeCorte(novo){const c=$('#corte'),f=aberto&&aberto.ficha&&achar(aberto.ficha);if(!c||!f)return;const h=corte(f);if(novo||h!=htmlCorte)c.innerHTML=htmlCorte=h}
 const pistas=f=>`<h3>Pistas que encontrei</h3><ul class="pistas">${f.pistas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-function horarios(f){const D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';const dorme=['celular','relogio'].includes(f.t),S=f.sessoes,B=[];
+function horarios(f){const D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';const dorme=['celular','relogio'].includes(f.t),S=juntas(f.sessoes),B=[];
  if(dorme){for(let i=1;i<S.length;i++)if(new Date(S[i].de)-new Date(S[i-1].ate)<3*36e5)B.push({de:S[i-1].ate,ate:S[i].de});if(f.on&&S.length)B.push({de:S.at(-1).ate,ate:new Date().toISOString()})}
  const I=(L,a)=>L.map(s=>[Math.max(0,(new Date(s.de)-a)/D),Math.min(1,(new Date(s.ate)-a)/D)]).filter(x=>x[1]>=x[0]);
  const r=(x,c)=>`<rect x="${x[0]*1000}" width="${Math.max(4,(x[1]-x[0])*1000)}" height="16" fill="${c}"/>`;
  for(let i=0;i<7;i++){const a=new Date(h);a.setDate(a.getDate()-i);const v=I(E.vigias,a);if(!v.length)continue;
-  o+=`<span>${dia(a)}</span><svg viewBox="0 0 1000 16" preserveAspectRatio="none"><rect width="1000" height="16" fill="#EDF1F6"/>${v.map(x=>r(x,'#AEBBCB')).join('')}${I(B,a).flatMap(g=>v.map(w=>[Math.max(g[0],w[0]),Math.min(g[1],w[1])]).filter(x=>x[1]>x[0])).map(x=>r(x,'#D1C4F5')).join('')}${I(f.sessoes,a).map(x=>r(x,'#6200EE')).join('')}</svg>`}
- const u=f.sessoes.slice(-6).reverse();
- return `<h3>Horários em que esteve conectado</h3><div class="dias">${o}<span></span><div class="horas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div><div class="leg"><span><i style="background:#6200EE"></i>conectado</span>${dorme?'<span><i style="background:#D1C4F5"></i>sem resposta, dormindo?</span>':''}<span><i style="background:#AEBBCB"></i>ausente</span><span><i style="background:#EDF1F6"></i>eu não vigiava</span></div><div class="lista">${u.map((s,i)=>`<p><em>${quando(s.de)}</em>até ${i==0&&f.on?'agora':(dia(s.ate)==dia(s.de)?'':dia(s.ate)+', ')+hora(s.ate)}</p>`).join('')}</div>`}
+  o+=`<span>${dia(a)}</span><svg viewBox="0 0 1000 16" preserveAspectRatio="none"><rect width="1000" height="16" fill="#EDF1F6"/>${v.map(x=>r(x,'#AEBBCB')).join('')}${I(B,a).flatMap(g=>v.map(w=>[Math.max(g[0],w[0]),Math.min(g[1],w[1])]).filter(x=>x[1]>x[0])).map(x=>r(x,'#D1C4F5')).join('')}${I(S,a).map(x=>r(x,'#6200EE')).join('')}</svg>`}
+ const L=[];for(let i=0;i<7;i++){const a=new Date(h);a.setDate(a.getDate()-i);const b=new Date(a);b.setDate(b.getDate()+1);
+  const T=S.filter(s=>new Date(s.de)<b&&new Date(s.ate)>=a);if(!T.length)continue;
+  const p=T[0],antes=new Date(p.de)<a,ligou=!antes&&E.vigias.some(v=>Math.abs(new Date(v.de)-new Date(p.de))<18e4);
+  L.push(`<p><em>${dia(a)}</em>${antes?'já estava conectado à meia-noite':ligou?`já estava conectado quando comecei a vigiar, às <b>${hora(p.de)}</b>`:`primeira conexão às <b>${hora(p.de)}</b>`}${T.length>1||!(f.on&&p==S.at(-1))?`<br><small>${T.map(s=>`${new Date(s.de)<a?'00h00':hora(s.de)} até ${f.on&&s==S.at(-1)?'agora':new Date(s.ate)>=b?'meia-noite':hora(s.ate)}`).join(' · ')}</small>`:''}</p>`)}
+ const desde=f.on&&S.length?`<div class="desde">Conectado desde <b>${quando(S.at(-1).de)}</b></div>`:'';
+ return `<h3>Horários em que esteve conectado</h3>${desde}<div class="dias">${o}<span></span><div class="horas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div><div class="leg"><span><i style="background:#6200EE"></i>conectado</span>${dorme?'<span><i style="background:#D1C4F5"></i>sem resposta, dormindo?</span>':''}<span><i style="background:#AEBBCB"></i>ausente</span><span><i style="background:#EDF1F6"></i>eu não vigiava</span></div><div class="lista">${L.join('')}</div><small class="obs">Saídas de até meia hora não contam: em geral é só o aparelho descansando.</small>`}
 function ficha(id){const f=achar(id);if(!f)return;const cz=['','baixa','média','alta'][f.c]||'baixa';
  const cl=f.st=='Novo'?'new':f.st=='NaoConheco'?'bad':f.on?'':'off';
  const est=(f.st=='Novo'?'Espera sua confirmação. ':f.st=='NaoConheco'?'Você marcou "Não conheço". ':f.st=='Visita'?'Visita. ':'')+(f.on?(f.quieto?'Conectado, mas '+calado(f)+'. Celular com a tela apagada às vezes para de responder; só digo que saiu depois de 3 horas calado':'Conectado'):'Sem resposta, '+visto(f));
