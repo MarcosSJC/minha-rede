@@ -1,0 +1,11 @@
+bin/
+obj/
+/bin/
+# varreduras com MACs e nomes da rede de casa: ficam só no disco
+pesquisa/rede/
+# capturas de tela das prévias (pesadas, têm nomes da família)
+previas/*.png
+
+# Dados reais da rede de casa (MACs, nomes): ficam só neste PC
+pesquisa/3-minha-rede.md
+previas/previa.html

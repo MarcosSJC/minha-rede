@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-__NONCE__'">
+<title>Minha Rede</title><style>
+:root{--roxo:#6200EE;--roxo2:#3700B3;--agua:#03DAC5;--txt:#212121;--mudo:#5F6B7A;--verde:#00897B;--laranja:#E07A00;--laranjaT:#8F4A00;--verm:#C62828;--azul:#1565C0;--linha:#D5DFEB}
+*{box-sizing:border-box}
+html,body{height:100%}body{margin:0;background:#F3F7FC;overflow:hidden;user-select:none;font-family:"Segoe UI",system-ui,sans-serif;color:var(--txt);font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
+.jan{height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg,#FBFDFF,#CFDEEF)}
+.topo{flex:none;display:flex;align-items:center;gap:18px;padding:18px 24px 14px}
+.sinal{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:var(--c)}
+.sinal svg{width:32px;height:32px}
+.topo h1{margin:0;font-size:29px;line-height:1.2;font-weight:600;color:var(--ct);text-wrap:balance}
+.topo p{margin:3px 0 0;color:var(--mudo)}
+.net{margin-left:auto;background:#fff;border:1.5px solid var(--n);display:flex;align-items:center;gap:9px;padding:5px 14px 5px 9px;text-align:left;white-space:nowrap;line-height:1.25}
+.net svg{width:28px;height:28px;flex:none;stroke:var(--n);fill:none;stroke-width:2}.net b{display:block;font-size:14px;font-weight:600}.net small{color:var(--nt);font-size:12.5px;font-weight:600}.net:hover{background:#EDE4FE}
+.gente{flex:none;display:flex;align-items:center;gap:6px;margin:0 24px 8px;background:#ffffffb8;border:1px solid var(--linha);padding:4px 8px;overflow-x:auto;scrollbar-width:none;border-radius:14px;text-align:left}.gente[hidden]{display:none}.gente:hover{background:#EDE4FE}
+.gente>strong{font-size:14px;font-weight:600;color:var(--roxo2);margin:0 8px 0 6px;white-space:nowrap}
+.pes{display:flex;align-items:center;gap:8px;padding:2px 10px 2px 2px;white-space:nowrap;line-height:1.2}.pes i{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:15px;background:var(--roxo);color:#fff}
+.pes b{display:block;font-size:14px;font-weight:600}.pes small{font-size:12px;color:#00695C;font-weight:600}.pes.vis i{background:var(--azul)}.pes.fora i{background:#fff;color:var(--mudo);box-shadow:inset 0 0 0 2px #9AA6B4}.pes.fora b,.pes.fora small{color:var(--mudo);font-weight:400}.falhou .gente .pes{filter:grayscale(1);opacity:.6}
+.lista .pes{margin-top:8px}
+.painel.largo{width:min(640px,96vw)}.sais{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.sai{border:1.5px solid var(--s);border-left-width:6px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.sai .t{display:flex;align-items:center;gap:8px}.sai .t input{display:inline;width:auto;flex:1;min-width:0;margin:0;padding:3px 6px;font-size:17px;font-weight:600;border:1px solid transparent;color:var(--roxo2)}.sai .t input:hover,.sai .t input:focus{border-color:#aab6c5}
+.sai .pal{font-size:11.5px;background:#FFF4DF;color:var(--laranjaT);padding:1px 7px;white-space:nowrap}.sai .e{font-weight:600;color:var(--s2)}.sai small{color:var(--mudo);line-height:1.35}.sai .b{align-self:flex-start;padding:5px 10px;font-size:13px}
+.b{border:0;padding:9px 16px;font-weight:600;white-space:nowrap}
+.b.roxo{background:var(--roxo);color:#fff}.b.agua{background:var(--agua);color:#111}
+.b.vazio{background:#fff;color:var(--roxo);box-shadow:inset 0 0 0 1.5px var(--roxo)}
+.b:hover{filter:brightness(.94)}
+.precisa{flex:none;margin:0 24px 10px;background:#FFF4DF;border:1.5px solid #F0B45A;padding:10px 14px 12px}
+.precisa.v{background:#FDECEC;border-color:#E59A9A}
+.precisa h2{margin:0 0 8px;font-size:15px;color:var(--laranjaT)}
+.precisa.v h2{color:var(--verm)}
+.cards{display:flex;gap:12px}
+.card{flex:1 1 0;min-width:0;background:#fff;padding:10px 12px;display:grid;grid-template-columns:46px 1fr;gap:2px 10px;align-items:center}
+.card .ic{width:46px;grid-row:1/3}
+.card strong{font-weight:600}.card span{font-size:13px;color:var(--mudo);line-height:1.3}
+.card div.a{grid-column:1/3;display:flex;gap:6px;margin-top:8px}
+.card .b{padding:6px 10px;font-size:13px}
+.mais{align-self:center;color:var(--laranjaT);font-weight:600;background:none;border:0;padding:8px;white-space:nowrap}
+.mapa{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);grid-template-rows:minmax(0,1.12fr) minmax(0,1fr);gap:12px 14px;padding:4px 24px 10px}
+.ilha{background:#ffffffb8;border:1px solid var(--linha);border-radius:22px;padding:12px 12px 8px;min-width:0;display:flex;flex-direction:column}
+.ilha h2{margin:0 0 4px;text-align:center;font-size:14px;font-weight:600;color:var(--roxo2)}
+.grade{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;flex:1;gap:4px 0}
+.ap{width:25%;min-width:98px;background:none;border:0;border-radius:14px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center}
+.ilha.larga .ap{width:33%}
+.dupla .ilha:first-child .ap{width:33.3%;min-width:0}.dupla{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;min-width:0;min-height:0}
+.ap:hover{background:#EDE4FE}
+.ap .ic{width:62px;height:54px}
+.ap b{font-weight:600;font-size:13.5px;line-height:1.2;margin-top:4px}
+.ap small{color:var(--mudo);font-size:12px;line-height:1.25}
+.ap .pt{position:absolute;top:6px;left:calc(50% + 24px);width:13px;height:13px;border-radius:50%;background:#14A44D;border:2px solid #fff}
+.ap.off .ic{filter:grayscale(1);opacity:.38}.ap.off .pt{background:#fff;border:2.5px solid #9AA6B4}
+.ap.off b{color:var(--mudo)}
+.ap.quieto .pt{background:#fff;border:2.5px dashed #14A44D}.ap.quieto small{color:var(--mudo)}
+.ap .tag{background:var(--roxo);color:#fff;padding:0 7px;font-size:11.5px;border-radius:9px;margin-top:2px}
+.ap .tag.vis{background:var(--azul)}
+.ap .tag.bad{background:var(--verm)}
+.folga .mapa .ap{padding:12px 4px}.folga .mapa>.ilha:nth-of-type(-n+2) .ic{width:88px;height:78px}.folga .mapa>.ilha:nth-of-type(-n+2) .pt{left:calc(50% + 33px)}.folga .mapa>.ilha:nth-of-type(-n+2) b{font-size:15px}.folga .mapa>.ilha:nth-of-type(-n+2) small{font-size:13px}.folga .rot .ic{width:158px;height:122px}.folga .decos .ic{width:50px;height:84px}
+.dica{flex:1.6 1 0;align-self:center;line-height:1.45;padding:0 8px;color:#5b1a1a}.precisa.v .card{max-width:430px}
+.falhou .ap .ic{filter:grayscale(1);opacity:.5}.falhou .ap .pt{background:#9AA6B4}
+.centro{grid-row:1/3;grid-column:2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.centro .tit{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-size:19px;font-weight:600;color:var(--roxo2)}
+.cabos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.cabos .fio{fill:none;stroke:#5B6675;stroke-width:3.2;stroke-linecap:round;opacity:.55}.cabos .luz{fill:none;stroke:#8B5CF6;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:3 15;animation:dados 1.6s linear infinite;opacity:.8}.cabos .luz.parada{animation:none;opacity:0}@keyframes dados{to{stroke-dashoffset:-18}}.rot,.decos,.pe .dt{position:relative;z-index:1}.centro .tit{z-index:1}.modem{position:absolute;z-index:1;background:none;border:0;padding:2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;border-radius:10px}.modem.esq{left:4px}.modem.dir{right:4px}.modem .ic{width:40px;height:91px}.modem span{font-size:12.5px;color:var(--mudo);font-weight:600}.modem.caiu .ic{filter:grayscale(1);opacity:.5}.modem.caiu span{color:var(--verm)}.pulso{position:relative;display:block}.dc:not(.off) .pulso::before,.dc:not(.off) .pulso::after{content:'';position:absolute;left:50%;top:42%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid var(--roxo);opacity:0;animation:pulso 2.8s ease-out infinite;pointer-events:none}.dc:not(.off) .pulso::after{animation-delay:1.4s}@keyframes pulso{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.55);opacity:0}}@media(prefers-reduced-motion:reduce){.pulso::before,.pulso::after,.cabos .luz{animation:none!important;opacity:0!important}}
+.aneis circle{fill:none;stroke:var(--roxo);transform-box:fill-box;transform-origin:center}
+.falhou .aneis circle{stroke:#8894a3}
+.onda{animation:onda 4s ease-out infinite}
+@keyframes onda{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.3);opacity:0}}
+.falhou .onda{animation:none;opacity:0}
+.rot{background:none;border:0;position:relative;padding:8px 12px;border-radius:14px}
+.rot .ic{width:132px;height:100px}
+.rot b{display:block;font-size:17px;font-weight:600;margin-top:10px}.rot small{color:var(--mudo);font-size:13px}
+.decos{position:relative;display:flex;justify-content:space-between;width:calc(100% - 10px)}.decos.cima{margin-bottom:22px}.pe{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;margin-top:22px}.pe .dt{position:absolute;top:100%;margin-top:16px;white-space:nowrap}
+.dc{background:none;border:0;padding:4px 6px;width:118px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit}.dc:hover{background:#ffffff99}.dc span{font-size:13px;color:var(--tinta,#1d2430);max-width:110px;text-align:center;line-height:1.2}.dc.off .ic{filter:grayscale(1);opacity:.4}.dc.off span{color:var(--mudo)}
+.decos .ic{width:42px;height:70px}
+.dt{position:relative;margin-top:4px;font-size:13px;color:var(--mudo)}
+.falhou .centro .ic{filter:grayscale(1);opacity:.6}
+.hoje{flex:none;background:#ffffffcc;border-top:1px solid var(--linha);padding:12px 24px;display:flex;gap:26px;font-size:14px;white-space:nowrap;overflow:hidden}
+.hoje b{color:var(--roxo2);font-weight:600}.hoje span{color:var(--mudo)}.hoje em{font-style:normal;color:var(--txt);font-weight:600;margin-right:5px}
+.painel{position:absolute;top:0;right:0;bottom:0;width:390px;background:#fff;box-shadow:-10px 0 34px #1b254033;padding:18px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.painel[hidden]{display:none}
+.painel .x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:22px;width:38px;height:38px}
+.painel .cab{display:flex;gap:12px;align-items:center;padding-right:26px}
+.painel .cab .ic{width:92px;height:80px;flex:none}
+.painel h2{margin:0;font-size:22px;font-weight:600;color:var(--roxo2)}
+.painel .est{color:var(--verde);font-weight:600}
+.painel .est.off{color:var(--mudo)}.painel .est.new{color:var(--laranjaT)}.painel .est.bad{color:var(--verm)}
+.acho{background:#EDF6F5;padding:11px 13px;line-height:1.4}
+.painel label{display:block;font-size:13px;color:var(--mudo)}
+.painel input,.painel select{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid #aab6c5;background:#fff;color:var(--txt);font-size:15px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.painel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.painel dt{color:var(--mudo)}.painel dd{margin:0}
+.painel .bs{display:flex;flex-wrap:wrap;gap:8px}
+details{border-top:1px solid var(--linha);padding-top:10px}summary{cursor:pointer;color:var(--mudo)}
+@media(prefers-reduced-motion:reduce){.onda{animation:none;opacity:0}}
+
+.precisa[hidden]{display:none}
+.ilha{overflow:auto}
+.ap.new .pt{background:var(--laranja)}
+.ap.muitos,.ilha.larga .ap.muitos{width:20%;min-width:78px}.ap.muitos .ic,.folga .mapa>.ilha:nth-of-type(-n+2) .ap.muitos .ic{width:48px;height:42px}
+.ap b,.painel h2,.card strong{overflow-wrap:anywhere}
+.card.lote{border-left:5px solid var(--roxo)}
+.hoje{align-items:center}.hoje button{background:#fff;border:1.5px solid var(--roxo);color:var(--roxo);font-weight:600;font-size:15px;padding:7px 16px;border-radius:10px;cursor:pointer}.hoje button:hover{background:var(--roxo);color:#fff}
+.hoje .evs{display:flex;gap:26px;overflow:hidden;flex:1;min-width:0;justify-content:center;font-size:15px}.evs span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hoje label{display:flex;gap:7px;align-items:center;cursor:pointer}.hoje input,.lista input{accent-color:var(--agua);width:17px;height:17px}
+.lista{display:flex;flex-direction:column;gap:2px}.lista label{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;padding:4px 0}
+.lista input{display:inline;width:18px;margin:0}.lista .ic{width:40px;height:33px;flex:none}.lista small{color:var(--mudo)}
+.lista p{margin:0;padding:5px 0;border-bottom:1px solid #eef2f7;user-select:text}.lista em{font-style:normal;font-weight:600;margin-right:8px}
+.painel dd{user-select:text}
+.vazio-ilha{color:var(--mudo);font-size:14px}
+.gira{animation:gira 1.4s linear infinite;transform-origin:center}@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gira{animation:none}}
+.hoje .opc{margin-left:auto}.opcs label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--linha)}.opcs input{margin-top:4px}.opcs .sen{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--linha)}.opcs .sen .b{flex:none}.opcs label:has(input:disabled){opacity:.45}.hoje{gap:20px}
+.alarme{border:1.5px solid var(--roxo);padding:10px 13px;display:flex;flex-direction:column;gap:7px}.alarme b{color:var(--roxo2)}
+.painel .alarme label{display:flex;align-items:center;gap:9px;color:var(--txt);font-size:15px;cursor:pointer}.painel .alarme input{display:inline;width:18px;height:18px;margin:0;accent-color:var(--roxo)}
+.alarme small{color:var(--mudo);line-height:1.35}
+.pistas{margin:0;padding-left:19px;line-height:1.4}.pistas li{margin:2px 0}
+.painel h3{margin:4px 0 -4px;font-size:15px;font-weight:600;color:var(--roxo2)}
+.dias{display:grid;grid-template-columns:44px 1fr;gap:5px 8px;font-size:12.5px;color:var(--mudo);align-items:center}
+.dias svg{width:100%;height:16px;display:block}.horas{display:flex;justify-content:space-between;font-size:11.5px}
+.sino{position:absolute;top:4px;left:calc(50% - 40px);width:17px;height:17px}
+.folga .mapa>.ilha:nth-of-type(-n+2) .sino{left:calc(50% - 52px)}
+.leg{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--mudo)}.leg i{display:inline-block;width:12px;height:10px;margin-right:5px}
+.dados{border:1px solid var(--linha);padding:10px 13px}.painel .dados dl{font-size:14px;gap:5px 14px}.dados dt{white-space:nowrap}.dados dd{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.dados dd.forte{font-weight:600;font-size:16px}.dados .b{margin-top:9px;padding:6px 10px;font-size:13px}
+#jan:not(.folga) .ap{padding:3px 4px}#jan:not(.folga) .ap .ic{width:54px;height:42px}#jan:not(.folga) .ap .pt{top:2px}#jan:not(.folga) .ap.cheio{padding:1px 2px}#jan:not(.folga) .ap.cheio .ic{width:42px;height:34px}#jan:not(.folga) .ap.cheio b{font-size:13px;margin-top:2px}#jan:not(.folga) .ap.cheio .pt{left:calc(50% + 16px)}#jan:not(.folga) .ap.cheio .sino{left:calc(50% - 32px)}
+.ap .ip,.card .ip{font-size:11.5px;color:#4A5868;font-variant-numeric:tabular-nums}.conx{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:15px;font-weight:600;color:var(--roxo2)}.conx svg{width:18px;height:14px;color:var(--roxo);flex:none}.lg{position:absolute;top:7px;right:calc(50% + 24px);color:var(--roxo)}.folga .mapa>.ilha:nth-of-type(-n+2) .lg{right:calc(50% + 33px)}.lg svg{width:16px;height:12px;display:block}.lg.quase{opacity:.55}
+.painel.tabela{width:min(1080px,96vw)}.tb{border-collapse:collapse;width:100%;font-size:14px}.tb th{text-align:left;color:var(--roxo2);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--roxo)}
+.tb td{padding:7px 8px;border-bottom:1px solid var(--linha);user-select:text;-webkit-user-select:text}.tb td.n{white-space:nowrap;font-variant-numeric:tabular-nums}.tb tr.off td{color:var(--mudo)}
+.tb button{background:none;border:0;padding:0;color:var(--roxo);font:inherit;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline}
+</style></head><body>
+<main class="jan" id="jan"><header class="topo" id="topo"></header><button class="gente" id="gente" data-a="gente" hidden></button><section class="precisa" id="precisa" hidden></section><section class="mapa" id="mapa"></section><footer class="hoje" id="hoje"></footer><aside class="painel" id="painel" hidden></aside></main>
+<script nonce="__NONCE__">const D={
+celular:'<rect x="21" y="3" width="26" height="50" rx="5" fill="#2B2F3A"/><rect x="23.5" y="6" width="21" height="44" rx="3" fill="url(#g)"/><circle cx="34" cy="10" r="1.6" fill="#2B2F3A"/>',
+relogio:'<path d="M25 15l2-13h14l2 13zM25 41l2 13h14l2-13z" fill="#7E8A9A"/><rect x="18" y="12" width="32" height="32" rx="10" fill="#2B2F3A"/><rect x="21.500" y="15.500" width="25" height="25" rx="7" fill="url(#g)"/><path d="M34 21v7l5 3" stroke="#fff" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="24" width="3" height="8" rx="1.500" fill="#2B2F3A"/>',
+notebook:'<rect x="12" y="8" width="44" height="31" rx="3" fill="#2B2F3A"/><rect x="15" y="11" width="38" height="25" fill="url(#g)"/><path d="M5 41h58l-4 7H9z" fill="#AEB8C6"/><path d="M27 41h14l-1 2.5H28z" fill="#7E8A9A"/>',
+tv:'<rect x="3" y="7" width="62" height="38" rx="3" fill="#2B2F3A"/><rect x="6" y="10" width="56" height="32" fill="url(#g)"/><path d="M20 45l-5 7M48 45l5 7" stroke="#2B2F3A" stroke-width="3.5" stroke-linecap="round"/>',
+stick:'<rect x="8" y="12" width="17" height="31" rx="8" fill="#2B2F3A"/><circle cx="16.500" cy="20" r="4" fill="#03DAC5"/><path d="M14 30h5M14 35h5" stroke="#8E99A8" stroke-width="2"/><rect x="33" y="20" width="29" height="15" rx="4" fill="#3E4554"/><path d="M42 23.500l8 4-8 4z" fill="#fff"/>',
+echo:'<ellipse cx="34" cy="46" rx="21" ry="5" fill="#03DAC5"/><circle cx="34" cy="26" r="21" fill="#4A5262"/><path d="M15 19q19-9 38 0M13.500 27q20 9 41 0M18 38q16 7 32 0" stroke="#6E788A" stroke-width="1.8" fill="none"/>',
+impressora:'<rect x="18" y="4" width="32" height="18" fill="#fff" stroke="#AEB8C6" stroke-width="1.500"/><rect x="7" y="17" width="54" height="25" rx="4" fill="#4A5262"/><rect x="17" y="33" width="34" height="18" fill="#fff" stroke="#AEB8C6" stroke-width="1.500"/><path d="M22 39h24M22 44h16" stroke="#6200EE" stroke-width="2"/><circle cx="54" cy="24" r="2.300" fill="#03DAC5"/>',
+casa:'<path d="M34 4a17 17 0 0 0-10 30.500V40h20v-5.500A17 17 0 0 0 34 4z" fill="#FFC94D"/><path d="M28 24l6 5 6-5M34 29v11" stroke="#B37500" stroke-width="2.200" fill="none"/><path d="M25 43h18M27 48h14" stroke="#4A5262" stroke-width="4" stroke-linecap="round"/>',
+outro:'<rect x="11" y="10" width="46" height="36" rx="9" fill="#C9D2DE"/><path d="M27 23q0-7 7-7t7 6q0 4-7 7v3" stroke="#4A5262" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="34" cy="38.500" r="2.500" fill="#4A5262"/>',
+roteador:'<defs><radialGradient id="ers" cx=".5" cy=".5" r=".5"><stop stop-color="#1B2440" stop-opacity=".35"/><stop offset="1" stop-color="#1B2440" stop-opacity="0"/></radialGradient><linearGradient id="ert" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8A919B"/><stop offset="1" stop-color="#555B64"/></linearGradient><linearGradient id="erf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#34383F"/><stop offset="1" stop-color="#16181C"/></linearGradient><linearGradient id="erp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#E4E8ED"/><stop offset="1" stop-color="#9DA4AE"/></linearGradient></defs><ellipse cx="68" cy="91" rx="66" ry="8" fill="url(#ers)"/><path d="M20 28h96l16 21H4z" fill="url(#ert)"/><path d="M20 28h96" stroke="#A9B0B9" stroke-width=".8"/><text x="68" y="41.5" font-size="5.2" fill="#E3E7EC" text-anchor="middle" font-family="Segoe UI" letter-spacing=".2">tp-link | omada</text><rect x="4" y="49" width="128" height="35" rx="3" fill="url(#erf)"/><path d="M6 49.6h124" stroke="#9CA3AC" stroke-width="1"/><text x="9" y="58" font-size="3.6" fill="#E9ECF0" font-family="Segoe UI" font-weight="600">tp-link</text><text x="9" y="80" font-size="2.6" fill="#8D949E" font-family="Segoe UI">ER605</text><circle cx="25" cy="62" r="2.6" fill="#3BE37A" opacity=".25"/><circle cx="25" cy="62" r="1.3" fill="#5BF08F"/><circle cx="25" cy="67.5" r="2.6" fill="#3BE37A" opacity=".25"/><circle cx="25" cy="67.5" r="1.3" fill="#5BF08F"/><circle cx="25" cy="73" r="1.3" fill="#3A3F46"/><rect x="31" y="58" width="4.4" height="14" rx=".8" fill="url(#erp)"/><rect x="32.4" y="60" width="1.6" height="10" fill="#2B2F35"/><rect x="40" y="58" width="12" height="11" rx="1.2" fill="url(#erp)"/><path d="M41.8 60h8.4v6h-2.4v1.6h-3.6V66h-2.4z" fill="#0F1114"/><rect x="41" y="71.5" width="4" height="1.2" rx=".6" fill="#3BE37A"/><rect x="47" y="71.5" width="4" height="1.2" rx=".6" fill="#F5B83D" opacity=".85"/><text x="46" y="56.3" font-size="2.6" fill="#8D949E" text-anchor="middle" font-family="Segoe UI">1</text><rect x="54" y="58" width="12" height="11" rx="1.2" fill="url(#erp)"/><path d="M55.8 60h8.4v6h-2.4v1.6h-3.6V66h-2.4z" fill="#0F1114"/><rect x="55" y="71.5" width="4" height="1.2" rx=".6" fill="#3BE37A"/><rect x="61" y="71.5" width="4" height="1.2" rx=".6" fill="#F5B83D" opacity=".85"/><text x="60" y="56.3" font-size="2.6" fill="#8D949E" text-anchor="middle" font-family="Segoe UI">2</text><rect x="68" y="58" width="12" height="11" rx="1.2" fill="url(#erp)"/><path d="M69.8 60h8.4v6h-2.4v1.6h-3.6V66h-2.4z" fill="#0F1114"/><rect x="69" y="71.5" width="4" height="1.2" rx=".6" fill="#3BE37A"/><rect x="75" y="71.5" width="4" height="1.2" rx=".6" fill="#F5B83D" opacity=".85"/><text x="74" y="56.3" font-size="2.6" fill="#8D949E" text-anchor="middle" font-family="Segoe UI">3</text><rect x="82" y="58" width="12" height="11" rx="1.2" fill="url(#erp)"/><path d="M83.8 60h8.4v6h-2.4v1.6h-3.6V66h-2.4z" fill="#0F1114"/><rect x="83" y="71.5" width="4" height="1.2" rx=".6" fill="#3BE37A"/><rect x="89" y="71.5" width="4" height="1.2" rx=".6" fill="#F5B83D" opacity=".85"/><text x="88" y="56.3" font-size="2.6" fill="#8D949E" text-anchor="middle" font-family="Segoe UI">4</text><rect x="96" y="58" width="12" height="11" rx="1.2" fill="url(#erp)"/><path d="M97.8 60h8.4v6h-2.4v1.6h-3.6V66h-2.4z" fill="#0F1114"/><rect x="97" y="71.5" width="4" height="1.2" rx=".6" fill="#3BE37A"/><rect x="103" y="71.5" width="4" height="1.2" rx=".6" fill="#F5B83D" opacity=".85"/><text x="102" y="56.3" font-size="2.6" fill="#8D949E" text-anchor="middle" font-family="Segoe UI">5</text><circle cx="117" cy="60" r="2.4" fill="#3BE37A" opacity=".25"/><circle cx="117" cy="60" r="1.2" fill="#5BF08F"/><circle cx="117" cy="65" r="1.2" fill="#3A3F46"/><text x="120.5" y="61" font-size="2.6" fill="#8D949E" font-family="Segoe UI">SYS</text><text x="120.5" y="66" font-size="2.6" fill="#8D949E" font-family="Segoe UI">VPN</text><circle cx="121" cy="75" r="1.6" fill="#0C0D10" stroke="#6E757F" stroke-width=".5"/><rect x="12" y="84" width="14" height="3.2" rx="1" fill="#101215"/><rect x="110" y="84" width="14" height="3.2" rx="1" fill="#101215"/>',
+vivo:`<defs><linearGradient id="vvb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2B2E33"/><stop offset=".5" stop-color="#1A1C20"/><stop offset="1" stop-color="#0E0F12"/></linearGradient></defs><ellipse cx="22" cy="95" rx="18" ry="3.5" fill="#1B2440" opacity=".18"/><rect x="6" y="6" width="32" height="88" rx="7" fill="url(#vvb)"/><rect x="9" y="9" width="26" height="82" rx="5" fill="none" stroke="#3A3E45" stroke-width=".8"/><g fill="#0B0C0E">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>`<circle cx="14" cy="${16+i*4}" r=".9"/><circle cx="18" cy="${16+i*4}" r=".9"/>`).join('')}</g><circle cx="29" cy="30" r="1.6" fill="#3D7BFF"/><circle cx="29" cy="30" r="3.2" fill="#3D7BFF" opacity=".25"/><circle cx="29" cy="44" r="1.3" fill="#3D7BFF"/><text x="29" y="84" font-size="6.5" fill="#E8E8EA" text-anchor="middle" font-family="Segoe UI" font-weight="600" transform="rotate(-90 29 84)">vivo</text>`,claro:`<defs><linearGradient id="clb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#30333A"/><stop offset=".45" stop-color="#1B1D21"/><stop offset="1" stop-color="#0F1013"/></linearGradient></defs><ellipse cx="22" cy="95" rx="18" ry="3.5" fill="#1B2440" opacity=".18"/><path d="M8 14q0-8 8-8h14q6 0 6 8v80H8z" fill="url(#clb)"/><rect x="14" y="7" width="15" height="7" rx="1" fill="#C8242B"/><g stroke="#3B3F46" stroke-width=".7">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>`<line x1="9" y1="${20+i*4.5}" x2="35" y2="${20+i*4.5}"/>`).join('')}</g><rect x="18" y="40" width="7" height="1.6" rx=".8" fill="#5BE35B"/><rect x="18" y="45" width="7" height="1.6" rx=".8" fill="#FF8A2B"/><rect x="18" y="50" width="7" height="1.6" rx=".8" fill="#FF8A2B"/><rect x="18" y="55" width="7" height="1.6" rx=".8" fill="#5BE35B"/><rect x="18" y="60" width="7" height="1.6" rx=".8" fill="#FF8A2B"/>`,deco:'<defs><radialGradient id="dcs" cx=".5" cy=".5" r=".5"><stop stop-color="#1B2440" stop-opacity=".3"/><stop offset="1" stop-color="#1B2440" stop-opacity="0"/></radialGradient><linearGradient id="dcb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#D5DCE4"/><stop offset=".28" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F3F5F8"/><stop offset="1" stop-color="#B9C3CF"/></linearGradient><linearGradient id="dct" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#454A52"/><stop offset="1" stop-color="#1D2024"/></linearGradient></defs><ellipse cx="30" cy="93" rx="24" ry="5" fill="url(#dcs)"/><path d="M10 15v72q0 5.5 20 5.5t20-5.5V15z" fill="url(#dcb)"/><path d="M10 85q0 5.5 20 5.5t20-5.5" fill="none" stroke="#AEB8C5" stroke-width=".7"/><rect x="14.5" y="22" width="2.6" height="62" rx="1.3" fill="#fff" opacity=".9"/><path d="M10 15q0 6 20 6t20-6" fill="#E9EDF2"/><ellipse cx="30" cy="14.5" rx="20" ry="5.2" fill="url(#dct)"/><ellipse cx="30" cy="14.5" rx="16.5" ry="4.1" fill="none" stroke="#5A6069" stroke-width=".5"/><ellipse cx="30" cy="14.5" rx="13" ry="3.2" fill="none" stroke="#5A6069" stroke-width=".5"/><ellipse cx="30" cy="14.5" rx="9.5" ry="2.3" fill="none" stroke="#5A6069" stroke-width=".5"/><ellipse cx="30" cy="14.5" rx="6" ry="1.4" fill="#2A2D32"/><circle cx="30" cy="14.3" r="2.4" fill="#3BE37A" opacity=".3"/><circle cx="30" cy="14.3" r="1.1" fill="#6CF59C"/><text x="30" y="64" font-size="3.8" fill="#97A1AE" text-anchor="middle" font-family="Segoe UI">tp-link</text>'};
+let nId=0;
+const VB={roteador:'0 0 136 100',deco:'0 0 60 100',vivo:'0 0 44 100',claro:'0 0 44 100'};
+function ic(t){const g='g'+(nId++);return `<svg class="ic" viewBox="${VB[t]||'0 0 68 56'}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7C3BF2"/><stop offset="1" stop-color="#03DAC5"/></linearGradient></defs>${(D[t]||D.outro).replace('url(#g)',`url(#${g})`)}</svg>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const $=q=>document.querySelector(q),manda=o=>window.chrome.webview.postMessage(o);
+const TIPOS=[['celular','Celular ou tablet'],['relogio','Smartwatch'],['notebook','Computador'],['tv','TV'],['stick','Aparelho de streaming'],['echo','Caixa de som'],['impressora','Impressora'],['casa','Casa inteligente'],['outro','Outro']];
+const GR={celular:'cel',relogio:'cel',notebook:'pc',tv:'tv',stick:'tv',echo:'tv',impressora:'imp',casa:'casa',outro:'casa',roteador:'rede',deco:'rede'};
+let E=null,pag=0,aberto=null,antes={};
+const hora=d=>{d=new Date(d);return String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0')};
+const dia=d=>{d=new Date(d);const h=new Date(),o=new Date();o.setDate(o.getDate()-1);return d.toDateString()==h.toDateString()?'hoje':d.toDateString()==o.toDateString()?'ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+const quando=d=>dia(d)+', '+hora(d);
+const calado=f=>'sem resposta desde '+(dia(f.ult)=='hoje'?'':dia(f.ult)+' ')+hora(f.ult)+' (dormindo?)';
+const visto=f=>'visto '+(dia(f.ult)=='hoje'?'':dia(f.ult)+' ')+'às '+hora(f.ult);
+const muda=(q,html)=>{if(antes[q]!==html){antes[q]=html;const e=$(q),f=document.activeElement,k=f&&e.contains(f)?f.dataset:null,sel=k&&(k.k?`[data-k="${k.k}"]`+(k.a?`[data-a="${k.a}"]`:''):null);e.innerHTML=html;if(sel)e.querySelector(sel)?.focus()}};
+const achar=id=>E.fichas.find(f=>f.id==id);
+// Dono sempre à vista; o estado vai junto quando o aparelho não está respondendo.
+const sub=f=>{const q=f.dono||f.comodo||f.s||'';const e=!f.on?'visto '+(dia(f.ult)=='hoje'?'':dia(f.ult)+' ')+'às '+hora(f.ult):f.quieto?'sem resposta desde '+hora(f.ult)+' (dormindo?)':'';return esc(q)+(q&&e?'<br>':'')+esc(e)};
+function idade(){if(!E||!E.ultima)return'';const s=Math.round((Date.now()-new Date(E.ultima))/1000);return s<5?'Verificado agora.':s<60?`Verificado há ${s} segundos.`:s<120?'Verificado há 1 minuto.':s<3600?`Verificado há ${Math.floor(s/60)} minutos.`:`Última verificação: ${quando(E.ultima)}.`}
+function linha(){if(!E)return;const p=$('#idade');if(!p)return;const on=E.fichas.filter(f=>f.on&&GR[f.t]!='rede').length;
+ p.textContent=E.situacao=='falhou'?(E.ultima?`Este é o último retrato, de ${quando(E.ultima)}. `:'')+'Confira se o cabo ou o Wi-Fi do PC está conectado.'
+ :E.situacao=='fora'?'Este PC está em outra rede. Só vigio a rede da sua casa.'
+ :E.situacao=='procurando'?'A primeira busca leva cerca de meio minuto.'
+ :(p.dataset.q?`${on} aparelhos conectados. `:'')+(E.verificando?'Verificando…':idade())+(E.semId?` ${E.semId==1?'Há 1 aparelho':'Há '+E.semId+' aparelhos'} que ainda não consegui identificar.`:'')}
+// Cada modem: ligado ao roteador por cabo; os pontinhos param quando aquela internet cai.
+function netOk(nome){const n=E.internet;if(!n)return true;const L=n.roteador&&n.roteador.links.find(l=>(l.nome||'').toLowerCase()==nome);if(L)return L.ligada;const S=(n.saidas||[]).find(x=>(x.nome||'').toLowerCase()==nome);return S?S.estado=='funcionando':true}
+const MODEM=(k,nome,lado)=>`<button class="modem ${lado} ${netOk(k)?'':'caiu'}" data-a="net" data-m="${k}" title="Modem da ${nome}${netOk(k)?'':': caiu'}">${ic(k)}<span>${nome}</span></button>`;
+// Cabos do roteador até cada Deco: o ER605 é só de cabo; quem espalha o Wi-Fi são os Decos.
+function cabos(){const c=$('.centro'),g=c&&c.querySelector('.cabos'),r=c&&c.querySelector('.rot .ic');if(!g||!r)return;
+ const b=c.getBoundingClientRect(),R=r.getBoundingClientRect(),rx=R.left+R.width/2-b.left,ry=R.top+R.height/2-b.top;
+ g.setAttribute('viewBox',`0 0 ${b.width} ${b.height}`);
+ g.innerHTML=[...c.querySelectorAll('.dc')].map(d=>{const i=d.querySelector('.ic').getBoundingClientRect(),x=i.left+i.width/2-b.left,cima=i.top<R.top,y=cima?d.getBoundingClientRect().bottom-b.top+2:i.top-b.top+6,
+  sx=rx+(x<rx?-1:1)*R.width*(cima?.22:.42),sy=cima?R.top-b.top+R.height*.25:R.bottom-b.top-R.height*.2,my=(sy+y)/2,
+  dd=`M${sx} ${sy}C${sx} ${my} ${x} ${my} ${x} ${y}`,on=!d.classList.contains('off');
+  return `<path d="${dd}" class="fio"/><path d="${dd}" class="luz ${on?'':'parada'}"/>`}).join('')+[...c.querySelectorAll('.modem')].map(m=>{m.style.top=(ry-b.top+b.top-m.querySelector('.ic').offsetHeight/2-4)+'px';
+  const M=m.querySelector('.ic').getBoundingClientRect(),esq=m.classList.contains('esq'),x=esq?M.right-b.left-6:M.left-b.left+6,y=M.top-b.top+M.height*.62,ex=esq?R.left-b.left+6:R.right-b.left-6,ey=ry+8,mx=(x+ex)/2,
+  dd=`M${x} ${y}C${mx} ${y} ${mx} ${ey} ${ex} ${ey}`;return `<path d="${dd}" class="fio"/><path d="${dd}" class="luz ${m.classList.contains('caiu')?'parada':''}"/>`}).join('')}
+function desenha(){E.eventos=E.eventos.filter(e=>!e.texto.startsWith('Comecei a vigiar')); // aviso antigo de cada abertura do app: só repetia
+
+ nId=0;const F=E.fichas,par=E.situacao=='falhou'||E.situacao=='fora',on=F.filter(f=>f.on&&GR[f.t]!='rede').length;
+ const novos=F.filter(f=>f.st=='Novo'&&f.on),bad=F.filter(f=>f.st=='NaoConheco'&&f.on);
+ const sabidos=novos.filter(f=>f.c>=2&&!f.mesmo),lote=sabidos.length>=3?sabidos:[],soltos=novos.filter(f=>!lote.includes(f)).sort((a,b)=>b.c-a.c);
+ $('#jan').classList.toggle('falhou',par);
+ const ok='<path d="M6 17l7 7L27 9"/>',ex='<path d="M16 6v13M16 26v.1"/>',qm='<path d="M10 11q0-6 6-6t6 6q0 4-6 7v2M16 27v.1"/>',bu='<g class="gira"><path d="M27 16a11 11 0 1 1-4-8.500"/></g>';
+ const pl=(n,a,b)=>n==1?a:b.replace('#',n);
+ const [c,ct,i,t]=E.situacao=='falhou'?['#6B7786','#46515F',ex,'Não consegui verificar a rede.']:E.situacao=='fora'?['#6B7786','#46515F',ex,'Você não está na rede de casa. Vigilância pausada.']
+ :E.situacao=='procurando'?['var(--roxo)','var(--roxo2)',bu,'Procurando os aparelhos da sua rede…']
+ :bad.length?['var(--verm)','var(--verm)',ex,pl(bad.length,'Um aparelho que você não reconheceu está conectado.','# aparelhos que você não reconheceu estão conectados.')]
+ :novos.length?['var(--laranja)','var(--laranjaT)',qm,pl(novos.filter(f=>GR[f.t]!='rede').length||novos.length,'1 aparelho espera sua confirmação.','# aparelhos esperam sua confirmação.')]
+ :['var(--verde)','#00695C',ok,`Tudo certo. ${pl(on,'1 aparelho conectado, confirmado.','# aparelhos conectados, todos confirmados.')}`];
+ $('#topo').style.setProperty('--c',c);$('#topo').style.setProperty('--ct',ct);
+ muda('#topo',`<div class="sinal"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${i}</svg></div><div><h1>${t}</h1><p id="idade" data-q="${bad.length||novos.length?1:''}"></p></div>${botaoNet()}${E.situacao=='fora'?'<button class="b vazio" data-a="roteador">Troquei de roteador</button>':`<button class="b roxo" data-a="verificar" ${E.verificando?'disabled':''}>${par?'Tentar de novo':'Verificar agora'}</button>`}`);
+ linha();
+ const P=E.pessoas.toSorted((a,b)=>a.emCasa-b.emCasa||(a.emCasa?casaDesde(a)-casaDesde(b):new Date(a.visto)-new Date(b.visto)));$('#gente').hidden=!P.length||E.situacao=='procurando';
+ muda('#gente',`<strong>${par?'Último retrato':pl(P.filter(p=>p.emCasa).length,'1 pessoa em casa','# pessoas em casa')}</strong>${P.map(pessoa).join('')}`);
+ // Faixa "precisa de você"
+ const p=$('#precisa'),q=bad.length?[...bad,...soltos]:[...(lote.length?[null]:[]),...soltos],tem=q.length>0&&!par&&E.situacao!='procurando';
+ p.hidden=!tem;p.classList.toggle('v',!!bad.length);$('#jan').classList.toggle('folga',!tem&&innerHeight>=740);
+ const por=bad.length?1:3;if(pag>=q.length)pag=0;
+ const bt=(f,a,txt,cl='vazio')=>`<button class="b ${cl}" data-a="${a}" data-k="${f.id}">${txt}</button>`;
+ muda('#precisa',!tem?'':`<h2>${bad.length?'Confira este aparelho':'De quem são estes?'}</h2><div class="cards">${q.slice(pag,pag+por).map(f=>{
+  if(!f)return `<div class="card lote">${ic('casa')}<strong>Reconheci ${lote.length} aparelhos</strong><span>TVs, impressoras e outros que disseram o que são</span><div class="a"><button class="b agua" data-a="lote">Conferir e confirmar</button></div></div>`;
+  const m=f.mesmo&&achar(f.mesmo);
+  if(m)return `<div class="card">${ic(f.t)}<strong>${esc(f.n)}</strong><span>Parece ser ${esc(m.n)} com outro endereço</span><div class="a"><button class="b agua" data-a="juntar" data-k="${f.id}" data-com="${m.id}">É o mesmo</button>${bt(f,'Meu','É outro, meu')}${bt(f,'NaoConheco','Não conheço')}</div></div>`;
+  return `<div class="card">${ic(f.t)}<strong>${esc(f.n)}</strong><span>${f.st=='NaoConheco'?'Você marcou "Não conheço"':esc(f.s)}<br><span class="ip">${esc(f.ip)}, ${esc(f.macs.at(-1).replaceAll('-',':'))}${f.entrar||f.sair?', alarme ligado':''}</span></span><div class="a">${bt(f,'Meu','É meu','agua')}${bt(f,'Visita','É visita')}${f.st=='NaoConheco'?'':bt(f,'NaoConheco','Não conheço')}${bt(f,'qual','Qual é?')}</div></div>`}).join('')}${bad.length?`<div class="dica"><b>Isso não prova que seja um intruso.</b> Antes, confira TVs, tomadas e celulares da família. Se continuar sem dono, troque a senha do Wi-Fi no aplicativo Deco. Isso desconecta todos, e você terá de reconectar os seus.</div>`:''}${q.length>por?`<button class="mais" data-a="mais" data-por="${por}">${pag+por>=q.length?'voltar':'mais '+(q.length-pag-por)}</button>`:''}</div>`);
+ // Ilhas
+ const some=f=>!f.on&&Date.now()-new Date(f.ult)>7*864e5;
+ const il=(g,t,l)=>{const L=F.toSorted(ORDEM).filter(f=>GR[f.t]==g&&!some(f)&&!((f.st=='Novo'&&f.c<2||f.st=='NaoConheco')&&f.on));
+  return `<section class="ilha ${l||''}"><h2>${t}</h2><div class="grade">${L.map(f=>`<button class="ap ${f.on?(f.quieto?'quieto':''):'off'} ${f.st=='Novo'?'new':''} ${L.length>8?'muitos':''} ${L.length>10?'cheio':''}" data-k="${f.id}">${ic(f.t)}<span class="pt"></span>${LG(f)}${f.entrar||f.sair?SINO:''}<b>${esc(f.n)}</b>${f.eu?'<span class="tag">este PC</span>':f.st=='Visita'?'<span class="tag vis">visita</span>':f.st=='NaoConheco'?'<span class="tag bad">não conheço</span>':''}${sub(f)?`<small>${sub(f)}</small>`:''}<span class="ip">${esc(f.ip)}</span></button>`).join('')||`<span class="vazio-ilha">${E.situacao=='procurando'?'Procurando…':'Nenhum aparelho'}</span>`}</div></section>`};
+ const rot=F.find(f=>f.t=='roteador'),dec=F.filter(f=>f.t=='deco');
+ muda('#mapa',il('cel','Celulares e relógios')+`<div class="centro"><h2 class="tit">Rede de casa</h2><svg class="cabos"></svg>${MODEM('vivo','Vivo','esq')}${MODEM('claro','Claro','dir')}${DC(dec.slice(0,2),'cima')}<button class="rot" data-a="rede">${ic('roteador')}<b>Roteador</b><small>${esc(rot&&rot.s||'')}</small></button><div class="pe">${DC(dec.slice(2,4),'baixo')}<div class="dt">${dec.length?pl(dec.length,'1 Deco espalha o Wi-Fi','# Decos espalham o Wi-Fi'):''}</div></div></div>`+il('tv','TV e som')+il('pc','Computadores')+'<div class="dupla">'+il('casa','Casa inteligente e outros')+il('imp','Impressoras')+'</div>');
+ if([...document.querySelectorAll('.ilha')].some(e=>e.scrollHeight>e.clientHeight+1))$('#jan').classList.remove('folga');
+ cabos(); // muitos aparelhos: ícones menores em vez de barra de rolagem
+ document.querySelectorAll('.ilha').forEach(e=>{if(e.scrollHeight>e.clientHeight+1)e.querySelectorAll('.ap').forEach(b=>b.classList.add('cheio'))}); // ainda não coube: mais compacto
+ const h=E.eventos.filter(e=>dia(e.hora)=='hoje').slice(0,1);
+ muda('#hoje',`<button data-a="tabela">IP e MAC</button><button data-a="historico">Histórico</button><div class="evs">${h.map(e=>`<span title="${esc(e.texto)} (os outros ficam em Histórico)"><em>${hora(e.hora)}</em>${esc(e.texto)}</span>`).join('')||'<span>Nada aconteceu hoje ainda</span>'}</div><button data-a="opcoes" class="opc" title="Alarme de aparelho novo e início com o Windows">⚙ Opções</button>`);
+ if(aberto&&aberto.qual)qual(aberto.qual);if(aberto&&aberto.net)internet();if(aberto&&aberto.gente)gente();if(aberto&&aberto.opcoes)opcoes()}
+const noDecoN=d=>E.decos&&E.decos.quando&&d.on?` (${E.fichas.filter(f=>f.on&&f.liga&&f.liga.deco==d.n).length})`:'';
+function noDeco(d){if(!E.decos||!E.decos.quando||!d.on)return '';const L=E.fichas.filter(f=>f.on&&f.liga&&f.liga.deco==d.n).sort((a,b)=>a.n.localeCompare(b.n));
+ return `<h3>Conectados neste Deco agora (${L.length})</h3><div class="lista">${L.map(f=>`<button class="b vazio" data-k="${f.id}" style="display:flex;align-items:center;gap:12px;text-align:left;margin:3px 0;width:100%">${ic(f.t)}<span style="min-width:0;white-space:normal">${esc(f.n)}<br><small>${f.dono?esc(f.dono)+' · ':''}${f.liga.cabo?'cabo':'Wi-Fi'+(f.liga.banda?' '+f.liga.banda:'')} · ${esc(f.ip)}</small></span></button>`).join('')||'<p>Nenhum aparelho.</p>'}</div>`}
+function decosPainel(){const D=E.decos||{};
+ if(!D.tem)return `<div class="acho">Para ver quem está em cada Deco, digite a senha dos Decos em <b>⚙ Opções</b>.</div>`;
+ if(D.erro)return `<div class="acho" style="color:var(--verm)">${esc(D.erro)}</div>`;
+ if(!D.quando)return `<div class="acho">Lendo os Decos…</div>`;
+ const F=E.fichas.filter(f=>f.on&&GR[f.t]!='rede'),C={},cabo=[],fora=[];
+ F.forEach(f=>{const l=f.liga;if(!l)fora.push(f);else if(l.cabo&&!l.deco)cabo.push(f);else(C[SEMDECO(l.deco||'sem nome')]??=[]).push(f)});
+ const nm=L=>L.map(f=>esc(f.n)).join(', ');
+ return `<h3>Quem está em cada Deco <small style="font-weight:400;color:var(--mudo)">(às ${hora(D.quando)})</small></h3><div class="lista">${Object.entries(C).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>`<p><b>${esc(k)}</b>: ${L.length==1?'1 aparelho':L.length+' aparelhos'}<br><small>${nm(L)}</small></p>`).join('')}${cabo.length?`<p><b>No cabo, pelos Decos</b>: ${cabo.length}<br><small>${nm(cabo)}</small></p>`:''}${fora.length?`<p><b>No cabo, direto no roteador</b>: ${fora.length}<br><small>${nm(fora)}</small></p>`:''}</div>`}
+function opcoes(){fixo(`${X}<h2>Opções</h2><div class="lista opcs"><label><input type="checkbox" id="anovo" ${E.alarmeNovo?'checked':''}><span>Alarme de aparelho novo<br><small>Toca quando entra na rede um aparelho que nunca apareceu.</small></span></label><label><input type="checkbox" id="inicio" ${E.inicio?'checked':''}><span>Iniciar com o Windows<br><small>O app começa a vigiar assim que o PC liga.</small></span></label><label><input type="checkbox" id="escondido" ${E.inicio&&E.escondido?'checked':''} ${E.inicio?'':'disabled'}><span>Iniciar na área de notificação<br><small>Ao ligar o PC, fica só o ícone ao lado do relógio, sem abrir a janela. Clique no ícone para abrir.</small></span></label></div><h3>Senhas</h3><div class="lista opcs"><div class="sen"><span>Senha do roteador (ER605)<br><small>${E.roteador.tem?esc(E.roteador.erro||'Guardada. Leio os nomes dos aparelhos e o estado das internets.'):'Com ela leio os nomes dos aparelhos e o estado da Vivo e da Claro.'}</small></span><button class="b vazio" data-a="nomes">${E.roteador.tem?'Trocar':'Conectar'}</button></div><div class="sen"><span>Senha dos Decos<br><small>${E.decos&&E.decos.tem?esc(E.decos.erro||'Guardada. Leio quem está no cabo ou no Wi-Fi, e em qual Deco, a cada 2 minutos.'):'Com ela cada aparelho mostra se está no cabo ou no Wi-Fi, e em qual Deco.'}</small></span><button class="b vazio" data-a="senhaDecos">${E.decos&&E.decos.tem?'Trocar':'Conectar'}</button></div></div>`,{opcoes:1})}
+const SINO='<svg class="sino" viewBox="0 0 24 24" role="img" aria-label="Alarme ligado"><path d="M12 2a7 7 0 0 0-7 7v5l-2 4h18l-2-4V9a7 7 0 0 0-7-7zM9.500 20a2.500 2.500 0 0 0 5 0z" fill="#6200EE"/></svg>';
+const DC=(L,c)=>c=='cima'&&!L.length?'<div class="decos cima"></div>':L.length?`<div class="decos ${c}">${L.map(f=>`<button class="dc ${f.on?'':'off'}" data-k="${f.id}" title="${esc(f.n)} · ${esc(f.ip)}"><i class="pulso">${ic('deco')}</i><span>${esc(f.n.replace(/^deco\s*[-–:]\s*/i,'')||f.n)}${noDecoN(f)}</span></button>`).join('')}</div>`:'';
+// Desde quando está conectado sem sair: para celular e relógio, sono de até 3 h não conta como saída.
+function conectadoDesde(f){const S=f.sessoes||[],g=['celular','relogio'].includes(f.t)?3*36e5:0;if(!S.length)return +new Date(f.ult);let i=S.length-1;while(i>0&&new Date(S[i].de)-new Date(S[i-1].ate)<=g)i--;return +new Date(S[i].de)}
+// Nos quadros: primeiro os que saíram (há mais tempo antes), depois os conectados há mais tempo.
+const ORDEM=(a,b)=>a.on-b.on||(a.on?conectadoDesde(a)-conectadoDesde(b):new Date(a.ult)-new Date(b.ult));
+const casaDesde=p=>Math.min(...E.fichas.filter(f=>f.on&&f.conta&&(f.dono||'').trim().toLowerCase()==p.nome.toLowerCase()).map(conectadoDesde),Infinity);
+const pessoa=p=>`<span class="pes ${p.emCasa?'':'fora'} ${p.visita?'vis':''}"><i>${esc([...p.nome][0].toUpperCase())}</i><span><b>${esc(p.nome)}</b><small>${p.emCasa?(p.quieto?'em casa? celular sem resposta desde '+hora(p.visto):p.visita?'visita, em casa':'em casa'):'fora desde '+(dia(p.visto)=='hoje'?'':dia(p.visto)+', ')+hora(p.visto)}</small></span></span>`;
+const GLOBO='<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M3 14h22M14 3q-10 11 0 22M14 3q10 11 0 22"/></svg>';
+const NET=()=>{const n=E.internet,q=n.quedas.find(x=>x.aberta),S=n.saidas,boas=S.filter(s=>s.estado=='funcionando'),RD=n.roteador?n.roteador.links.filter(l=>!l.ligada):[];return n.estado=='ok'&&RD.length?['#E07A00','#8F4A00',RD.map(l=>l.nome).join(' e ')+(RD.length>1?' caíram':' caiu')+', diz o roteador']:n.estado=='ok'&&S.length>1&&boas.length<S.length?['#E07A00','#8F4A00',boas.length?'Só a '+boas.map(s=>s.nome).join(' e '):'Funcionando, com falhas']:n.estado=='ok'?['#00897B','#00695C',S.length>1?(S.length==2?'As duas funcionando':'Todas funcionando'):'Funcionando']:n.estado=='internet'?['#C62828','#C62828','Fora desde '+hora(q.de)]:n.estado=='casa'?['#E07A00','#8F4A00','Sem contato com o roteador']:n.estado=='pausa'?['#6B7786','#46515F','Vigilância pausada']:['#6B7786','#46515F','Verificando…']};
+function botaoNet(){const [c,t,x]=NET();return `<button class="net" data-a="net" style="--n:${c};--nt:${t}">${GLOBO}<span><b>Internet</b><small>${x}</small></span></button>`}
+const tempo=ms=>{const m=Math.round(ms/6e4);return ms<6e4?'menos de 1 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+const dur=q=>(q.fimIncerto?'pelo menos ':'')+tempo((q.aberta?Date.now():+new Date(q.ate))-new Date(q.de));
+const NOTA={internet:'modem ou operadora',casa:'dentro de casa',falhando:'parou de funcionar',semUso:'o roteador deixou de usá-la'};
+const COR={funcionando:['#00897B','#00695C'],falhando:['#C62828','#C62828'],semUso:['#E07A00','#8F4A00']};
+function saida(s){const [c,c2]=COR[s.estado]||COR.semUso,Q=s.quedas.slice(0,4),desde=s.quedas.find(q=>q.aberta);
+ return `<div class="sai" style="--s:${c};--s2:${c2}"><div class="t"><input class="nsai" data-ip="${esc(s.ip)}" maxlength="30" value="${esc(s.nome)}" aria-label="Nome desta internet">${s.meu?'':'<span class="pal">palpite, confira</span>'}</div>
+ <span class="e">${s.estado=='funcionando'?'Funcionando'+(s.ms!=null?`, ${s.ms} ms`:''):s.estado=='falhando'?'Parou de funcionar'+(desde?' desde '+hora(desde.de):''):'Sem uso'+(desde?' desde '+hora(desde.de):'')}</span>
+ <small>${s.estado=='semUso'?'O roteador não está mandando nada por ela: pode estar fora do ar ou guardada como reserva.':s.estado=='falhando'?'O roteador manda conexões por ela e nada volta.':`Levou ${Math.round(s.parte*100)}% dos meus testes na última hora.`}<br>Primeiro ponto do caminho: ${esc(s.ip)}</small>
+ ${Q.length?`<small>${Q.map(q=>`${linhaQ(q)}: ${dur(q)}, ${NOTA[q.causa]}`).join('<br>')}</small><button class="b vazio" data-a="copiarSai" data-ip="${esc(s.ip)}">Copiar as quedas da ${esc(s.nome)}</button>`:''}</div>`}
+const linhaQ=q=>`${quando(q.de)} até ${q.aberta?'agora':(dia(q.ate)==dia(q.de)?'':dia(q.ate)+', ')+hora(q.ate)}${q.fimIncerto?' ou mais':''}`;
+// Painel que se atualiza aberto, sem perder a posição nem o foco.
+function fixo(html,o){const p=$('#painel');if(aberto&&aberto.h===html||aberto&&aberto.h&&p.contains(document.activeElement)&&document.activeElement.type=='text')return;const s=aberto&&aberto.h?p.scrollTop:0,id=p.contains(document.activeElement)&&document.activeElement.id;abre(html,{...o,h:html});p.scrollTop=s;if(id)$('#'+id)?.focus()}
+function wan(l){const [c,c2]=l.ligada?COR.funcionando:COR.falhando;
+ return `<div class="sai" style="--s:${c};--s2:${c2}"><div class="t"><input class="nwan" data-id="${esc(l.id)}" maxlength="30" value="${esc(l.nome)}" aria-label="Nome desta porta de internet">${l.meu||l.auto?'':'<span class="pal">dê um nome</span>'}</div>
+ <span class="e">${l.ligada?'Conectada':'Caída'}</span><small>Porta ${esc(l.rotulo||l.id)} do roteador. ${l.ligada?(l.usada?'Entra na divisão das conexões.':'Fora da divisão: só de reserva.'):'O roteador não tem sinal por ela.'}${l.gw?`<br>Sai pelo ${esc(l.gw)}; IP do roteador nela: ${esc(l.ip||'?')}`:''}</small></div>`}
+function internet(){const n=E.internet,[,cor,est]=NET(),D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';
+ const I=(L,a)=>L.map(s=>[Math.max(0,(new Date(s.de)-a)/D),Math.min(1,(new Date(s.ate)-a)/D)]).filter(x=>x[1]>=x[0]);
+ const r=(x,c,m)=>`<rect x="${Math.min(x[0]*1000,1000-m)}" width="${Math.max(m,(x[1]-x[0])*1000)}" height="16" fill="${c}"/>`;
+ for(let i=0;i<7;i++){const a=new Date(h);a.setDate(a.getDate()-i);const v=I(n.vigias,a);if(!v.length)continue;
+  o+=`<span>${dia(a)}</span><svg viewBox="0 0 1000 16" preserveAspectRatio="none"><rect width="1000" height="16" fill="#EDF1F6"/>${v.map(x=>r(x,'#4DB6AC',4)).join('')}${n.saidas.flatMap(s=>s.quedas).map(q=>I([q],a).map(x=>r(x,'#8E24AA',9)).join('')).join('')}${n.quedas.map(q=>I([q],a).map(x=>r(x,q.causa=='casa'?'#E07A00':'#C62828',9)).join('')).join('')}</svg>`}
+ const op=n.quedas.filter(q=>q.causa=='internet'&&Date.now()-new Date(q.de)<30*D),tot=op.reduce((s,q)=>s+(new Date(q.ate)-new Date(q.de)),0);
+ fixo(`${X}<div class="cab"><div><h2>Internet</h2><span class="est" style="color:${cor}">${est}</span></div></div>
+ <div class="acho">${n.estado=='internet'?'<b>O roteador responde, mas a internet não.</b> O problema parece ser o modem ou a operadora.':n.estado=='casa'?'<b>O roteador não responde a este PC.</b> O problema parece ser dentro de casa: roteador desligado, cabo ou Wi-Fi.':n.estado=='pausa'?'Este PC está sem rede ou em outra rede. Volto a vigiar quando ele estiver na rede de casa.':`<b>Nos últimos 30 dias:</b> ${op.length?`${op.length==1?'1 queda':op.length+' quedas'} por modem ou operadora, ${tempo(tot)} no total.`:'nenhuma queda por modem ou operadora enquanto eu vigiava.'}`}</div>
+ ${n.saidas.length?`<h3>${n.saidas.length>1?'Suas '+n.saidas.length+' internets':'Sua internet'}</h3><div class="sais">${n.saidas.map(saida).join('')}</div><small style="color:var(--mudo)">Sei por onde cada teste passou pelo primeiro ponto depois do roteador. O roteador escolhe a internet a cada conexão.</small>`:''}
+ ${n.roteador?`<h3>O que o roteador diz</h3><div class="sais">${n.roteador.links.map(wan).join('')}</div><small style="color:var(--mudo)">Divisão das conexões entre as internets: ${n.roteador.divide?'ligada':'desligada'}. Lido ${quando(n.roteador.quando)}; leio a cada 10 minutos, ou a cada 2 quando algo parece errado. Sei a operadora de cada porta pelo modem por onde ela sai; se estiver errado, troque o nome.</small>`:n.roteadorErro?`<h3>O que o roteador diz</h3><div class="acho">${esc(n.roteadorErro)}</div>`:''}
+ ${o?`<h3>Últimos dias</h3><div class="dias">${o}<span></span><div class="horas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div><div class="leg"><span><i style="background:#4DB6AC"></i>funcionando</span><span><i style="background:#C62828"></i>modem ou operadora</span><span><i style="background:#E07A00"></i>dentro de casa</span>${n.saidas.length>1?'<span><i style="background:#8E24AA"></i>só uma das internets</span>':''}<span><i style="background:#EDF1F6"></i>eu não vigiava</span></div>`:''}
+ <h3>Quedas</h3><div class="lista">${n.quedas.slice(0,60).map(q=>`<p><em>${linhaQ(q)}</em><br>${dur(q)}, ${NOTA[q.causa]}</p>`).join('')||'<p>Nenhuma queda registrada.</p>'}</div>
+ ${op.length?'<div class="bs"><button class="b vazio" data-a="copiarNet">Copiar as quedas para a operadora</button></div>':''}
+ <div class="alarme"><label><input type="checkbox" id="anet" ${n.alarme?'checked':''}>Avisar quando a internet cair e voltar</label><small>Verifico a cada 15 segundos, só com o PC ligado. Queda de poucos segundos pode passar sem registro.</small></div>`,{net:1});$('#painel').classList.add('largo')}
+function gente(){const G={};E.fichas.filter(f=>f.dono&&f.dono.trim()&&GR[f.t]!='rede'&&(f.st=='Meu'||f.st=='Visita')).forEach(f=>(G[f.dono.trim().toLowerCase()]??=[]).push(f));
+ const mov=['celular','relogio','notebook','outro'];
+ fixo(`${X}<h2>Quem está em casa</h2><div class="acho">Sei pelo celular de cada pessoa. <b>Não é exato:</b> celular dormindo ou sem Wi-Fi parece ter saído. Espero 30 minutos antes de dizer que alguém saiu.</div>
+ <div class="lista">${Object.keys(G).sort((a,b)=>a.localeCompare(b)).map(k=>{const l=G[k],d=l[0].dono.trim(),p=E.pessoas.find(p=>p.nome.toLowerCase()==k),A=l.filter(f=>mov.includes(f.t));return !A.length?'':`${p?pessoa(p):`<span class="pes fora"><i>${esc([...d][0].toUpperCase())}</i><span><b>${esc(d)}</b><small>${A.some(f=>f.conta)?'visita, já saiu':'nenhum aparelho marcado'}</small></span></span>`}${A.map(f=>`<label><input type="checkbox" class="conta" id="c${f.id}" data-id="${f.id}" ${f.conta?'checked':''}>${ic(f.t)}<span>${esc(f.n)}<br><small>${f.on?(f.quieto?calado(f):'conectado'):esc(visto(f))}</small></span></label>`).join('')}`}).join('')}</div>
+ <div class="alarme"><small>Marque só o aparelho que a pessoa leva quando sai. Desmarque todos para ela não aparecer. Para acrescentar alguém, abra o celular da pessoa e preencha "De quem é".</small></div>`,{gente:1})}
+const X='<button class="x" aria-label="Fechar">×</button>';
+function abre(html,o){aberto=o||{};const p=$('#painel');p.className='painel';p.hidden=false;p.innerHTML=html;p.scrollTop=0}
+function fecha(){if(aberto&&aberto.qual)manda({a:'parar'});aberto=null;$('#painel').hidden=true}
+const alarme=f=>`<div class="alarme" data-id="${f.id}"><b>Tocar um alarme quando este aparelho</b><label><input type="checkbox" id="aentrar" ${f.entrar?'checked':''}>conectar</label><label><input type="checkbox" id="asair" ${f.sair?'checked':''}>desconectar</label><small>A saída é percebida em cerca de 4 minutos, com a hora da última resposta. Celular dormindo pode parecer que saiu.</small></div>`;
+// Cabo ou Wi-Fi, segundo os Decos. Quem não aparece neles está, quase certo, no cabo direto no roteador.
+const SEMDECO=n=>(n||'').replace(/^deco\s*[-–:]\s*/i,'')||n;
+const ligacao=f=>{if(!f.on||GR[f.t]=='rede'||!E.decos||!E.decos.quando)return null;const l=f.liga;
+ if(!l)return{cabo:1,quase:1,txt:'Cabo, direto no roteador (não aparece nos Decos)'};
+ return{cabo:l.cabo,txt:(l.cabo?'Cabo':'Wi-Fi'+(l.banda?' '+l.banda:''))+(l.deco?(l.cabo?', no Deco ':', pelo Deco ')+SEMDECO(l.deco):'')+(l.visitas?', rede de visitas':'')}};
+const WIFI='<svg viewBox="0 0 16 12"><path d="M1.2 4.6a10 10 0 0 1 13.6 0M3.6 7.1a6.4 6.4 0 0 1 8.8 0M6 9.5a3 3 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".9" fill="currentColor"/></svg>',
+ CABO='<svg viewBox="0 0 16 12"><rect x="2.5" y=".8" width="11" height="7.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 8.2v3h4.8v-3M5.8 3.2v2M8 3.2v2M10.2 3.2v2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+const LG=f=>{const l=ligacao(f);return l?`<i class="lg ${l.quase?'quase':''}" title="${esc(l.txt)}">${l.cabo?CABO:WIFI}</i>`:''};
+const dados=f=>`<div class="dados"><dl>${f.det.map(([r,v],i)=>`<dt>${r}</dt><dd class="${r=='IP'||r=='MAC'?'forte':''}">${esc(v)}</dd>`).join('')}${ligacao(f)?`<dt>Conexão</dt><dd>${esc(ligacao(f).txt)}</dd>`:''}<dt>Visto pela primeira vez</dt><dd>${quando(f.prim)}</dd><dt>Última resposta</dt><dd>${quando(f.ult)}</dd></dl><button class="b vazio" data-a="copiar" data-k="${f.id}">Copiar tudo</button></div>`;
+const oct=f=>+(f.ip||'').split('.').pop()||999;
+function tabela(){const L=E.fichas.toSorted((a,b)=>oct(a)-oct(b));abre(`${X}<h2>Todos os aparelhos</h2><div class="acho">${esc(E.roteador.erro||(E.roteador.quando?`Nomes lidos do roteador ${quando(E.roteador.quando)}: ${E.roteador.quantos}.`:E.roteador.tem?'Vou ler os nomes do roteador na próxima verificação.':'Posso ler os nomes que seu roteador conhece. Falta você digitar a senha dele.'))}</div><div class="acho">${E.copia.erro?esc(E.copia.erro):E.copia.quando?`Cópia dos nomes no OneDrive em dia: ${E.copia.quantos} aparelhos, conferida ${quando(E.copia.quando)}. <button class="b vazio" data-a="pastaCopia" style="margin-left:8px;padding:5px 10px;font-size:13px">Abrir a pasta</button>`:'Vou copiar os nomes para o OneDrive depois da próxima verificação.'}</div><table class="tb"><tr><th>Aparelho</th><th>IP</th><th>MAC</th><th>Fabricante da placa</th><th>Agora</th></tr>${L.map(f=>`<tr class="${f.on?'':'off'}"><td><button data-k="${f.id}">${esc(f.n)}</button></td><td class="n">${esc(f.ip)}</td><td class="n">${f.macs.map(m=>esc(m.replaceAll('-',':'))).join('<br>')}</td><td>${esc(f.fab)}</td><td>${f.on?(f.quieto?calado(f):'conectado'):esc(visto(f))}</td></tr>`).join('')}</table>`,{tabela:1});$('#painel').classList.add('tabela')}
+const pistas=f=>`<h3>Pistas que encontrei</h3><ul class="pistas">${f.pistas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function horarios(f){const D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';const dorme=['celular','relogio'].includes(f.t),S=f.sessoes,B=[];
+ if(dorme){for(let i=1;i<S.length;i++)if(new Date(S[i].de)-new Date(S[i-1].ate)<3*36e5)B.push({de:S[i-1].ate,ate:S[i].de});if(f.on&&S.length)B.push({de:S.at(-1).ate,ate:new Date().toISOString()})}
+ const I=(L,a)=>L.map(s=>[Math.max(0,(new Date(s.de)-a)/D),Math.min(1,(new Date(s.ate)-a)/D)]).filter(x=>x[1]>=x[0]);
+ const r=(x,c)=>`<rect x="${x[0]*1000}" width="${Math.max(4,(x[1]-x[0])*1000)}" height="16" fill="${c}"/>`;
+ for(let i=0;i<7;i++){const a=new Date(h);a.setDate(a.getDate()-i);const v=I(E.vigias,a);if(!v.length)continue;
+  o+=`<span>${dia(a)}</span><svg viewBox="0 0 1000 16" preserveAspectRatio="none"><rect width="1000" height="16" fill="#EDF1F6"/>${v.map(x=>r(x,'#AEBBCB')).join('')}${I(B,a).flatMap(g=>v.map(w=>[Math.max(g[0],w[0]),Math.min(g[1],w[1])]).filter(x=>x[1]>x[0])).map(x=>r(x,'#D1C4F5')).join('')}${I(f.sessoes,a).map(x=>r(x,'#6200EE')).join('')}</svg>`}
+ const u=f.sessoes.slice(-6).reverse();
+ return `<h3>Horários em que esteve conectado</h3><div class="dias">${o}<span></span><div class="horas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div><div class="leg"><span><i style="background:#6200EE"></i>conectado</span>${dorme?'<span><i style="background:#D1C4F5"></i>sem resposta, dormindo?</span>':''}<span><i style="background:#AEBBCB"></i>ausente</span><span><i style="background:#EDF1F6"></i>eu não vigiava</span></div><div class="lista">${u.map((s,i)=>`<p><em>${quando(s.de)}</em>até ${i==0&&f.on?'agora':(dia(s.ate)==dia(s.de)?'':dia(s.ate)+', ')+hora(s.ate)}</p>`).join('')}</div>`}
+function ficha(id){const f=achar(id);if(!f)return;const cz=['','baixa','média','alta'][f.c]||'baixa';
+ const cl=f.st=='Novo'?'new':f.st=='NaoConheco'?'bad':f.on?'':'off';
+ const est=(f.st=='Novo'?'Espera sua confirmação. ':f.st=='NaoConheco'?'Você marcou "Não conheço". ':f.st=='Visita'?'Visita. ':'')+(f.on?(f.quieto?'Conectado, mas '+calado(f)+'. Celular com a tela apagada às vezes para de responder; só digo que saiu depois de 3 horas calado':'Conectado'):'Sem resposta, '+visto(f));
+ const outros=E.fichas.filter(o=>o.id!=f.id&&!o.eu&&GR[o.t]!='rede');
+ const rede=GR[f.t]=='rede';
+ abre(`${X}<div class="cab">${ic(f.t)}<div><h2>${esc(f.n)}</h2><span class="est ${cl}">${esc(est)}</span>${ligacao(f)?`<span class="conx">${ligacao(f).cabo?CABO:WIFI}${esc(ligacao(f).txt)}</span>`:''}</div></div>
+ <div class="acho"><b>Acho que é:</b> ${esc(f.acho||'ainda estou descobrindo')}. ${f.pq?`Certeza ${cz}: ${esc(f.pq)}`:''}</div>
+ ${dados(f)}
+ ${f.eu||rede?'':pistas(f)+alarme(f)}
+ <label>Nome<input id="nome" maxlength="60" value="${esc(f.n)}"></label>
+ ${rede?'':`<label>O que é<select id="tipo">${TIPOS.map(x=>`<option value="${x[0]}" ${x[0]==f.t?'selected':''}>${x[1]}</option>`).join('')}</select></label>`}
+ <div class="dois"><label>De quem é<input id="dono" maxlength="60" placeholder="Ex.: Ana" value="${esc(f.dono||'')}"></label><label>Cômodo<input id="comodo" maxlength="60" placeholder="Ex.: Sala" value="${esc(f.comodo||'')}"></label></div>
+ <div class="bs"><button class="b agua" data-a="salvar" data-k="${f.id}">Salvar</button>${f.eu||rede?'':`${f.on?`<button class="b vazio" data-a="qual" data-k="${f.id}">Descobrir qual é</button>`:''}${f.st=='Visita'?'':`<button class="b vazio" data-a="Visita" data-k="${f.id}">É visita</button>`}${f.st=='NaoConheco'?'':`<button class="b vazio" data-a="NaoConheco" data-k="${f.id}">Não conheço</button>`}`}</div>
+ ${f.eu||rede?'':horarios(f)}
+ ${f.eu||rede||!outros.length?'':`<details><summary>É o mesmo que outro da lista</summary><p>Use quando o mesmo aparelho aparece duas vezes. As duas fichas viram uma só e isso não pode ser desfeito.</p><label>Este é, na verdade<select id="com">${outros.map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join('')}</select></label><p><button class="b vazio" data-a="juntar" data-k="${f.id}">Juntar as duas fichas</button></p></details>`}${f.t=='deco'?noDeco(f):''}`,{ficha:id})}
+function qual(id){const f=achar(id);if(!f){fecha();return}const e=E.observando&&E.observando.id==id?E.observando.estado:'conectado';
+ if(aberto&&aberto.qual==id&&aberto.e==e&&aberto.p==f.pistas.join())return;
+ abre(`${X}<div class="cab">${ic(f.t)}<div><h2>Descobrir qual é</h2><span>${esc(f.n)}</span></div></div>
+ <div class="acho">${e=='sumiu'?'<b>Sumiu!</b> Se você acabou de desligar um aparelho, é este. Religue para ter certeza.':e=='voltou'?'<b>Voltou! É este.</b> Agora é só dar um nome a ele.':'<b>Conectado.</b> Estou olhando este aparelho a cada poucos segundos.'}</div>
+ ${e=='conectado'?'<p style="margin:0;line-height:1.5">Desligue o Wi-Fi do celular que você acha que é, ou tire o aparelho da tomada. Se for ele, em menos de um minuto aparece aqui <b>"Sumiu!"</b>.</p>':''}
+ <div class="bs">${e=='conectado'?'':`<button class="b agua" data-a="nomear" data-k="${id}">Dar um nome</button>`}<button class="b vazio" data-a="fechar">${e=='conectado'?'Parar':'Não era ele'}</button></div>${dados(f)}${pistas(f)}${alarme(f)}${horarios(f)}`,{qual:id,e,p:f.pistas.join()})}
+function copia(b,l){const t=document.createElement('textarea');t.value=l.join('\n');b.after(t);t.select();document.execCommand('copy');t.remove();b.textContent='Copiado'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const s=b.dataset;
+ if(b.className=='x'||s.a=='fechar')fecha();
+ else if(['Meu','Visita','NaoConheco'].includes(s.a)){manda({a:'estado',id:s.k,v:s.a});fecha()}
+ else if(s.a=='nomes')manda({a:'nomesRoteador'});
+ else if(s.a=='tabela')tabela();
+ else if(s.a=='net'){aberto=null;internet()}
+ else if(s.a=='gente'){aberto=null;gente()}
+ else if(s.a=='pastaCopia')manda({a:'pastaCopia'});
+ else if(s.a=='copiarSai'){const x=E.internet.saidas.find(x=>x.ip==s.ip),F=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});copia(b,[`Quedas da ${x.nome} (o roteador continuava funcionando):`,...x.quedas.map(q=>`${F(q.de)} até ${q.aberta?'agora':F(q.ate)}${q.fimIncerto?' ou mais':''} (${dur(q)}, ${NOTA[q.causa]})`)])}
+ else if(s.a=='copiarNet'){const F=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});copia(b,['Quedas de internet dos últimos 30 dias (o roteador respondia, a internet não):',...E.internet.quedas.filter(q=>q.causa=='internet'&&Date.now()-new Date(q.de)<30*864e5).map(q=>`${F(q.de)} até ${q.aberta?'agora':F(q.ate)}${q.fimIncerto?' ou mais':''} (${dur(q)})`)])}
+ else if(s.a=='copiar'){const f=achar(s.k);copia(b,[f.n,...f.det.map(d=>d.join(': '))])}
+ else if(s.a=='ouvir')manda({a:'ouvirAlarme'});
+ else if(s.a=='mais'){pag=pag+ +s.por;antes['#precisa']=null;const n=b.textContent=='voltar';if(n)pag=0;desenha()}
+ else if(s.a=='verificar'||s.a=='roteador')manda({a:s.a});
+ else if(s.a=='qual'){manda({a:'observar',id:s.k});E.observando={id:s.k,estado:'conectado'};aberto=null;qual(s.k)}
+ else if(s.a=='nomear'){manda({a:'parar'});ficha(s.k);$('#nome').select()}
+ else if(s.a=='juntar'){manda({a:'juntar',id:s.k,com:s.com||$('#com').value});fecha()}
+ else if(s.a=='salvar'){const f=achar(s.k),t=$('#tipo'),n=$('#nome').value.trim();manda({a:'salvar',id:s.k,nome:n,mudouNome:n!=f.n?'sim':'',tipo:t?t.value:'',mudouTipo:t&&t.value!=f.t?'sim':'',dono:$('#dono').value,comodo:$('#comodo').value});fecha()}
+ else if(s.a=='lote'){const L=E.fichas.filter(f=>f.st=='Novo'&&f.on&&f.c>=2&&!f.mesmo);abre(`${X}<h2>São todos seus?</h2><div>Desmarque o que você não reconhecer.</div><div class="lista">${L.map(f=>`<label><input type="checkbox" checked value="${f.id}">${ic(f.t)}<span>${esc(f.n)}<br><small>${esc(f.s||f.acho)}</small></span></label>`).join('')}</div><div class="bs"><button class="b agua" data-a="confirmar">Confirmar os marcados</button></div>`)}
+ else if(s.a=='confirmar'){manda({a:'confirmar',ids:[...document.querySelectorAll('.lista input:checked')].map(i=>i.value)});fecha()}
+ else if(s.a=='rede'){const L=E.fichas.filter(f=>GR[f.t]=='rede');abre(`${X}<h2>Equipamentos de rede</h2><div class="lista">${L.map(f=>`<button class="b vazio" data-k="${f.id}" style="display:flex;align-items:center;gap:12px;text-align:left;margin:3px 0">${ic(f.t)}<span>${esc(f.n)}<br><small>${f.on?'respondendo':esc(visto(f))}</small></span></button>`).join('')}</div>${decosPainel()}`)}
+ else if(s.a=='opcoes')opcoes();
+ else if(s.a=='senhaDecos')manda({a:'senhaDecos'});
+ else if(s.a=='historico'){const A=E.fichas.filter(f=>!f.on&&Date.now()-new Date(f.ult)>7*864e5);abre(`${X}<h2>Últimos 7 dias</h2><div class="bs"><button class="b vazio" data-a="ouvir">Testar o alarme</button></div><div class="lista">${E.eventos.map(e=>`<p><em>${quando(e.hora)}</em>${esc(e.texto)}</p>`).join('')||'Nada ainda.'}</div>${A.length?`<h2>Sem aparecer há mais de 7 dias</h2><div class="lista">${A.map(f=>`<p><em>${esc(f.n)}</em>${esc(visto(f))}</p>`).join('')}</div>`:''}`)}
+ else if(s.k)ficha(s.k)});
+document.addEventListener('change',e=>{if(e.target.classList.contains('nwan'))manda({a:'nomeWan',id:e.target.dataset.id,v:e.target.value});if(e.target.classList.contains('nsai'))manda({a:'nomeSaida',id:e.target.dataset.ip,v:e.target.value});if(e.target.id=='escondido')manda({a:'escondido',v:e.target.checked?'sim':''});if(e.target.id=='anet')manda({a:'alarmeInternet',v:e.target.checked?'sim':''});if(e.target.className=='conta')manda({a:'conta',id:e.target.dataset.id,v:e.target.checked?'sim':''});const al=e.target.closest('.alarme[data-id]');if(al)manda({a:'alarme',id:al.dataset.id,entrar:$('#aentrar').checked?'sim':'',sair:$('#asair').checked?'sim':''});if(e.target.id=='anovo')manda({a:'alarmeNovo',v:e.target.checked?'sim':''});if(e.target.id=='inicio')manda({a:'inicio',v:e.target.checked?'sim':''})});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')fecha();if(e.key=='Enter'&&e.target.classList.contains('nsai'))e.target.blur();if(e.key=='Enter'&&aberto&&aberto.ficha&&e.target.tagName=='INPUT')$('#painel [data-a=salvar]').click()});
+addEventListener('resize',()=>E&&desenha());
+setInterval(linha,1000);
+window.chrome.webview.addEventListener('message',e=>{E=e.data;desenha()});
+manda({a:'pronto'});
+</script></body></html>
