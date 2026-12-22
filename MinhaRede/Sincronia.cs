@@ -10,7 +10,10 @@ internal sealed record Cadastro (List<string> Macs, string? Nome, string? Tipo, 
     bool Entrar, bool Sair, bool? Conta, DateTime? Editado, DateTime Primeira, string? Id = null);
 
 /// <summary>Uma conversa: os cadastros, os fatos que o celular viu sozinho e, na volta, a tela do PC.</summary>
-internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null);
+internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null, List<AvisoDado>? Avisos = null);
+
+/// <summary>Um aviso que o PC deu (aparelho novo, alarme de entrar/sair, internet): o celular avisa também.</summary>
+internal sealed record AvisoDado (DateTime Hora, string Titulo, string Texto);
 
 /// <summary>
 ///     PC e celular trocam os cadastros direto pelo Wi-Fi de casa, sem nuvem: o PC escuta na porta 47800 e o celular
@@ -66,7 +69,18 @@ internal sealed class Sincronia (string pasta, Vigilante v)
   }
 
   /// <summary>PC: atende o celular. Cada conversa: recebe os cadastros dele, aplica os mais novos, devolve os daqui.</summary>
-  internal void Escutar () => new Thread (() =>
+  private readonly List<AvisoDado> _avisos = [];
+
+  /// <summary>Celular: um aviso do PC que ainda não tinha chegado aqui.</summary>
+  internal event Action<Aviso>? Chegou;
+
+  internal void Escutar ()
+  {
+    v.Avisar += a => { lock (_avisos) { _avisos.Add (new (DateTime.Now, a.Titulo, a.Texto)); if (_avisos.Count > 50) _avisos.RemoveAt (0); } };
+    Ouvir ();
+  }
+
+  private void Ouvir () => new Thread (() =>
   {
     while (true)
     {
@@ -96,7 +110,9 @@ internal sealed class Sincronia (string pasta, Vigilante v)
     v.Aplicar (p.Cadastros);
     if (p.Eventos is { Count: > 0 } ev) v.JuntarEventos (ev); // o que o celular viu enquanto não achava o PC
     var tela = JsonSerializer.SerializeToElement (v.Retrato (false, false), new JsonSerializerOptions (JsonSerializerDefaults.Web));
-    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), null, tela), Op)));
+    List<AvisoDado> avisos;
+    lock (_avisos) avisos = _avisos.ToList ();
+    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), null, tela, avisos), Op)));
     (Quando, Erro) = (DateTime.Now, null);
   }
 
@@ -127,6 +143,12 @@ internal sealed class Sincronia (string pasta, Vigilante v)
         if (meus.Count > 0) File.WriteAllText (enviado, meus[^1].Hora.ToString ("O"));
         v.Aplicar (p.Cadastros, true);
         if (p.Retrato is { } t) (Tela, QuandoTela) = (t, DateTime.Now);
+        // Avisos do PC que este celular ainda não deu. Na primeira conversa, os antigos não contam.
+        var marca = Path.Combine (pasta, "sync-avisos.txt");
+        var ultimo = File.Exists (marca) && DateTime.TryParse (File.ReadAllText (marca), null, System.Globalization.DateTimeStyles.RoundtripKind, out var u) ? u : DateTime.Now;
+        var novos = (p.Avisos ?? []).Where (a => a.Hora > ultimo && DateTime.Now - a.Hora < TimeSpan.FromHours (6)).ToList ();
+        File.WriteAllText (marca, (p.Avisos is { Count: > 0 } todos ? todos.Max (a => a.Hora) : ultimo).ToString ("O"));
+        foreach (var a in novos) Chegou?.Invoke (new (a.Titulo, a.Texto));
         File.WriteAllText (guardado, ip);
         (Quando, Erro) = (DateTime.Now, null);
         return true;

@@ -57,6 +57,7 @@ public sealed class Atividade : Activity
       _vigilante.Iniciar ();
       // Leva ao PC o que você mudou aqui e traz o que mudou lá: logo depois de cada edição e a cada volta pela rede.
       _sinc = new Sincronia (Pasta (app), _vigilante);
+      _sinc.Chegou += a => Notificar (app, a); // o PC viu e avisou: o celular avisa também
       _vigilante.Editou += () => Trocar ();
       _vigilante.Verificou += () => Trocar ();
       // Com a tela aberta, pergunta ao PC a cada 20 segundos.
