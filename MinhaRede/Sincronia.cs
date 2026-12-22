@@ -7,7 +7,10 @@ namespace MinhaRede;
 
 /// <summary>O que você cadastrou num aparelho, para levar ao outro. Sem horários de ninguém.</summary>
 internal sealed record Cadastro (List<string> Macs, string? Nome, string? Tipo, string? Dono, string? Comodo, Estado Estado,
-    bool Entrar, bool Sair, bool? Conta, DateTime? Editado, DateTime Primeira);
+    bool Entrar, bool Sair, bool? Conta, DateTime? Editado, DateTime Primeira, string? Id = null);
+
+/// <summary>Uma conversa: os cadastros, os fatos que o celular viu sozinho e, na volta, a tela do PC.</summary>
+internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null);
 
 /// <summary>
 ///     PC e celular trocam os cadastros direto pelo Wi-Fi de casa, sem nuvem: o PC escuta na porta 47800 e o celular
@@ -88,10 +91,19 @@ internal sealed class Sincronia (string pasta, Vigilante v)
     if (!Pronta) return;
     var k = Segredo ();
     if (Abrir (k, Ler (s)) is not { } claro) return; // sem a chave certa, nem responde
-    v.Aplicar (JsonSerializer.Deserialize<List<Cadastro>> (claro, Op) ?? []);
-    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (v.Cadastros (), Op)));
+    var p = JsonSerializer.Deserialize<Pacote> (claro, Op);
+    if (p is null) return;
+    v.Aplicar (p.Cadastros);
+    if (p.Eventos is { Count: > 0 } ev) v.JuntarEventos (ev); // o que o celular viu enquanto não achava o PC
+    var tela = JsonSerializer.SerializeToElement (v.Retrato (false, false), new JsonSerializerOptions (JsonSerializerDefaults.Web));
+    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), null, tela), Op)));
     (Quando, Erro) = (DateTime.Now, null);
   }
+
+  /// <summary>Celular: a última tela recebida do PC. Enquanto ela for recente, o celular mostra a mesma coisa que o PC.</summary>
+  internal JsonElement? Tela { get; private set; }
+  internal DateTime QuandoTela { get; private set; }
+  internal bool PcPerto => Tela is not null && DateTime.Now - QuandoTela < TimeSpan.FromSeconds (150);
 
   /// <summary>Celular: procura o PC e troca os cadastros. Devolve se conseguiu.</summary>
   internal bool Trocar (IEnumerable<string> ondeProcurar)
@@ -107,9 +119,14 @@ internal sealed class Sincronia (string pasta, Vigilante v)
         if (!c.ConnectAsync (ip, Porta).Wait (700) || !c.Connected) continue;
         c.ReceiveTimeout = c.SendTimeout = 15000;
         var s = c.GetStream ();
-        Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (v.Cadastros (), Op)));
-        if (Abrir (k, Ler (s)) is not { } claro) continue;
-        v.Aplicar (JsonSerializer.Deserialize<List<Cadastro>> (claro, Op) ?? []);
+        var enviado = Path.Combine (pasta, "sync-eventos.txt");
+        var desde = File.Exists (enviado) && DateTime.TryParse (File.ReadAllText (enviado), null, System.Globalization.DateTimeStyles.RoundtripKind, out var d) ? d : DateTime.Now.AddDays (-1);
+        var meus = v.EventosDesde (desde);
+        Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), meus), Op)));
+        if (Abrir (k, Ler (s)) is not { } claro || JsonSerializer.Deserialize<Pacote> (claro, Op) is not { } p) continue;
+        if (meus.Count > 0) File.WriteAllText (enviado, meus[^1].Hora.ToString ("O"));
+        v.Aplicar (p.Cadastros, true);
+        if (p.Retrato is { } t) (Tela, QuandoTela) = (t, DateTime.Now);
         File.WriteAllText (guardado, ip);
         (Quando, Erro) = (DateTime.Now, null);
         return true;

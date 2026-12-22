@@ -390,6 +390,27 @@ internal sealed class Vigilante
   internal event Action? Verificou;
 
   // ---------- Sincronia com o outro aparelho ----------
+  /// <summary>Fatos anotados aqui depois de certo momento, do mais velho para o mais novo.</summary>
+  internal List<Evento> EventosDesde (DateTime de)
+  {
+    lock (_trava) return _historico.Where (e => e.Hora > de).OrderBy (e => e.Hora).ToList ();
+  }
+
+  /// <summary>Junta fatos vistos pelo outro aparelho: o mesmo texto com até 3 minutos de diferença é o mesmo fato.</summary>
+  internal int JuntarEventos (List<Evento> outros)
+  {
+    List<Evento> novos;
+    lock (_trava)
+    {
+      novos = outros.Where (o => !_historico.Any (e => e.Texto == o.Texto && Math.Abs ((e.Hora - o.Hora).TotalMinutes) <= 3)).ToList ();
+      if (novos.Count == 0) return 0;
+      _arq.Anotar (novos);
+      _historico = _historico.Concat (novos).OrderByDescending (e => e.Hora).Take (300).ToList ();
+    }
+    Mudou?.Invoke ();
+    return novos.Count;
+  }
+
   /// <summary>Onde o PC pode estar: computadores conectados agora.</summary>
   internal List<string> IpsDeComputadores ()
   {
@@ -402,11 +423,11 @@ internal sealed class Vigilante
   {
     lock (_trava)
       return _vigia.Dados.Fichas.Where (f => f.Estado != Estado.Novo || f.Editado is not null)
-          .Select (f => new Cadastro (f.Macs.ToList (), f.Nome, f.Tipo, f.Dono, f.Comodo, f.Estado, f.AlarmeEntrar, f.AlarmeSair, f.ContaPessoa, f.Editado, f.Primeira)).ToList ();
+          .Select (f => new Cadastro (f.Macs.ToList (), f.Nome, f.Tipo, f.Dono, f.Comodo, f.Estado, f.AlarmeEntrar, f.AlarmeSair, f.ContaPessoa, f.Editado, f.Primeira, f.Id)).ToList ();
   }
 
   /// <summary>Fica com o cadastro mais novo de cada aparelho. Devolve quantos mudaram aqui.</summary>
-  internal int Aplicar (List<Cadastro> outros)
+  internal int Aplicar (List<Cadastro> outros, bool adotarIds = false)
   {
     var n = 0;
     lock (_trava)
@@ -414,10 +435,12 @@ internal sealed class Vigilante
       foreach (var c in outros)
       {
         var f = _vigia.Dados.Fichas.FirstOrDefault (f => f.Macs.Intersect (c.Macs).Any ());
+        // O celular usa os mesmos números de ficha do PC: assim o que você toca na tela do PC acha a ficha certa aqui.
+        if (adotarIds && c.Id is not null && f is not null && f.Id != c.Id && _vigia.Dados.Fichas.All (x => x.Id != c.Id)) f.Id = c.Id;
         if (f is null)
         {
-          if (c.Editado is null) continue;
-          f = new Ficha { Macs = c.Macs.ToList (), Primeira = c.Primeira, Ultima = c.Primeira };
+          if (c.Editado is null && !adotarIds) continue;
+          f = new Ficha { Id = c.Id ?? Guid.NewGuid ().ToString ("N")[..10], Macs = c.Macs.ToList (), Primeira = c.Primeira, Ultima = c.Primeira };
           _vigia.Dados.Fichas.Add (f);
         }
         else if ((c.Editado ?? DateTime.MinValue) <= (f.Editado ?? DateTime.MinValue)) continue;

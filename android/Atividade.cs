@@ -20,6 +20,21 @@ namespace MinhaRede;
 public sealed class Atividade : Activity
 {
   private static Vigilante? _vigilante;
+  private static Sincronia? _sinc;
+  private static int _trocando;
+
+  /// <summary>Conversa com o PC agora (se já não estiver conversando).</summary>
+  internal static void Trocar (Action? depois = null)
+  {
+    if (_sinc is not { } s || _vigilante is not { } v || Interlocked.Exchange (ref _trocando, 1) != 0) return;
+    Task.Run (() =>
+    {
+      try { s.Trocar (v.IpsDeComputadores ()); }
+      finally { _trocando = 0; }
+      _atual?.Atualizar ();
+      depois?.Invoke ();
+    });
+  }
   private static readonly Lock _criar = new ();
 
   /// <summary>Um vigia só por processo: a tela e a ronda em segundo plano usam o mesmo.</summary>
@@ -34,17 +49,18 @@ public sealed class Atividade : Activity
       _multicast?.SetReferenceCounted (false);
       _multicast?.Acquire ();
       _vigilante = new Vigilante (new Arquivos (Pasta (app)), new Copia (null));
-      _vigilante.Ativo = () => _naTela || DateTime.Now < Ronda.Ate;
+      // Com o PC por perto, ele é quem vigia (enxerga mais e fica sempre ligado): o celular só mostra a mesma tela.
+      // Sem o PC, o celular vigia sozinho e depois conta ao PC o que viu.
+      _vigilante.Ativo = () => (_naTela || DateTime.Now < Ronda.Ate) && _sinc?.PcPerto != true;
       _vigilante.Mudou += () => _atual?.Atualizar ();
       _vigilante.Avisar += a => Notificar (app, a);
       _vigilante.Iniciar ();
       // Leva ao PC o que você mudou aqui e traz o que mudou lá: logo depois de cada edição e a cada volta pela rede.
-      var sinc = new Sincronia (Pasta (app), _vigilante);
-      var v = _vigilante;
-      var trocando = 0;
-      void Trocar () { if (Interlocked.Exchange (ref trocando, 1) == 0) Task.Run (() => { try { sinc.Trocar (v.IpsDeComputadores ()); } finally { trocando = 0; } }); }
-      v.Editou += Trocar;
-      v.Verificou += Trocar;
+      _sinc = new Sincronia (Pasta (app), _vigilante);
+      _vigilante.Editou += () => Trocar ();
+      _vigilante.Verificou += () => Trocar ();
+      // Com a tela aberta, pergunta ao PC a cada 20 segundos.
+      new Thread (() => { while (true) { if (_naTela) Trocar (); Thread.Sleep (20000); } }) { IsBackground = true, Name = "Conversa" }.Start ();
       return _vigilante;
     }
   }
@@ -176,7 +192,17 @@ public sealed class Atividade : Activity
   private void Atualizar ()
   {
     if (!_pronta || _vigilante is null || _tela is null) return;
-    var n = JsonSerializer.SerializeToNode (_vigilante.Retrato (false, false), Op)!;
+    var meu = JsonSerializer.SerializeToNode (_vigilante.Retrato (false, false), Op)!;
+    var n = _sinc is { PcPerto: true, Tela: { } t } ? JsonNode.Parse (t.GetRawText ())! : meu;
+    if (n != meu)
+    {
+      // A tela é a do PC: "este celular" é este aqui, não o PC; e o "Descobrir qual é" roda aqui.
+      var eu = Rede.MacsDestePc ();
+      foreach (var f in n["fichas"]!.AsArray ())
+        f!["eu"] = f["macs"]!.AsArray ().Any (m => eu.Contains (m!.GetValue<string> ()));
+      n["observando"] = meu["observando"]?.DeepClone ();
+      n["pc"] = true;
+    }
     n["celular"] = true;
     var js = "window.__recebe&&__recebe(" + n.ToJsonString () + ")";
     RunOnUiThread (() => _tela?.EvaluateJavascript (js, null));

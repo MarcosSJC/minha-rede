@@ -33,6 +33,9 @@ public sealed class Ronda : JobService
       try
       {
         Ate = DateTime.Now.AddSeconds (80);
+        Atividade.Garantir (this);
+        Atividade.Trocar (); // com o PC por perto, basta conversar com ele
+        await Task.Delay (5000);
         Atividade.Garantir (this).VerificarJa ();
         await Task.Delay (TimeSpan.FromSeconds (75)); // uma volta completa, com os Decos
       }
