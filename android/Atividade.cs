@@ -66,8 +66,11 @@ public sealed class Atividade : Activity
     _tela.SetBackgroundColor (Color.ParseColor ("#F3F7FC"));
     fundo.AddView (_tela, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
     fundo.AddView (faixa, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, 0));
-    fundo.SetOnApplyWindowInsetsListener (new Margens (faixa));
+    fundo.SetOnApplyWindowInsetsListener (new Margens (faixa, _tela));
     SetContentView (fundo);
+    // Barra de cima roxa com letras brancas; barra de baixo clara com botões escuros.
+    Window.InsetsController?.SetSystemBarsAppearance ((int)WindowInsetsControllerAppearance.LightNavigationBars,
+        (int)(WindowInsetsControllerAppearance.LightNavigationBars | WindowInsetsControllerAppearance.LightStatusBars));
 
     var s = _tela.Settings;
     s.JavaScriptEnabled = true;
@@ -132,14 +135,16 @@ public sealed class Atividade : Activity
   }
 
   /// <summary>A tela fica entre a barra de cima (roxa, com o relógio) e a de baixo (clara).</summary>
-  private sealed class Margens (View faixa) : Java.Lang.Object, View.IOnApplyWindowInsetsListener
+  private sealed class Margens (View faixa, View tela) : Java.Lang.Object, View.IOnApplyWindowInsetsListener
   {
     public WindowInsets OnApplyWindowInsets (View v, WindowInsets i)
     {
       var b = i.GetInsets (WindowInsets.Type.SystemBars () | WindowInsets.Type.DisplayCutout ());
-      v.SetPadding (b.Left, b.Top, b.Right, b.Bottom);
+      // Faixa roxa atrás do relógio e da bateria (letras brancas); a tela começa logo abaixo dela.
       faixa.LayoutParameters = new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, b.Top);
-      faixa.TranslationY = -b.Top;
+      var t = (FrameLayout.LayoutParams)tela.LayoutParameters!;
+      t.SetMargins (b.Left, b.Top, b.Right, b.Bottom);
+      tela.LayoutParameters = t;
       return WindowInsets.Consumed!;
     }
   }

@@ -127,7 +127,9 @@ internal static partial class Identificacao
         p.Nomes.GetValueOrDefault ("_companion-link._tcp"), p.UpnpNome, p.DhcpNome, p.NomeRede }.FirstOrDefault (n => !EhGenerico (n));
     Palpite P (string nome, string tipo, string sub, string acho, string porque, int c) => new (nome, tipo, sub, acho, porque, c, id, anunciado);
 
-    if (estePc) return P ("Este PC", "notebook", "", "este computador", "é onde o Minha Rede está aberto.", 3);
+    if (estePc) return OperatingSystem.IsAndroid ()
+        ? P ("Este celular", "celular", "", "este computador", "é onde o Minha Rede está aberto.", 3)
+        : P ("Este PC", "notebook", "", "este computador", "é onde o Minha Rede está aberto.", 3);
     if (roteador)
       return P ("Roteador", "roteador", (p.UpnpNome ?? p.UpnpModelo ?? fab ?? "").Replace (" SMB", ""), "o roteador da casa", "é ele que dá a saída para a internet.", 3);
     if (p.Deco) return P ("Deco", "deco", "TP-Link", "um Deco, da TP-Link", "ele se identifica como Deco.", 3);
