@@ -141,7 +141,7 @@ html.celular,html.celular body{height:auto;overflow:visible}
 .celular .sinal{width:46px;height:46px}.celular .sinal svg{width:26px;height:26px}
 .celular .topo h1{font-size:19px}.celular .topo p{font-size:13px}
 .celular .topo .net{margin-left:0;flex:1 1 auto;min-width:0}.celular .topo>.b{flex:none;padding:9px 12px}
-.celular .gente{margin:0 14px 8px}
+.celular .gente{margin:0 14px 8px}.celular .gente>strong{text-align:center;line-height:1.2}
 .celular .precisa{margin:0 14px 10px}.celular .cards{flex-direction:column}.celular .dica{padding:4px 0 0}
 .celular .mapa{display:flex;flex-direction:column;gap:12px;padding:4px 14px 14px}
 .celular .centro{order:-1;height:500px;flex:none;background:#ffffffb8;border:1px solid var(--linha);border-radius:22px}
@@ -225,7 +225,7 @@ function desenha(){E.eventos=E.eventos.filter(e=>!e.texto.startsWith('Comecei a 
  muda('#topo',`<div class="sinal"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${i}</svg></div><div><h1>${t}</h1><p id="idade" data-q="${bad.length||novos.length?1:''}"></p></div>${botaoNet()}${E.situacao=='fora'?'<button class="b vazio" data-a="roteador">Troquei de roteador</button>':`<button class="b roxo" data-a="verificar" ${E.verificando?'disabled':''}>${par?'Tentar de novo':'Verificar agora'}</button>`}`);
  linha();
  const P=E.pessoas.toSorted((a,b)=>a.emCasa-b.emCasa||(a.emCasa?casaDesde(a)-casaDesde(b):new Date(a.visto)-new Date(b.visto)));$('#gente').hidden=!P.length||E.situacao=='procurando';
- muda('#gente',`<strong>${par?'Último retrato':pl(P.filter(p=>p.emCasa).length,'1 pessoa em casa','# pessoas em casa')}</strong>${P.map(pessoa).join('')}`);
+ muda('#gente',`<strong>${par?'Último retrato':pl(P.filter(p=>p.emCasa).length,'1 pessoa em casa','# pessoas em casa').replace(' em casa',E.celular?'<br>em casa':' em casa')}</strong>${P.map(pessoa).join('')}`);
  // Faixa "precisa de você"
  const p=$('#precisa'),q=bad.length?[...bad,...soltos]:[...(lote.length?[null]:[]),...soltos],tem=q.length>0&&!par&&E.situacao!='procurando';
  p.hidden=!tem;p.classList.toggle('v',!!bad.length);$('#jan').classList.toggle('folga',!tem&&innerHeight>=740&&!E.celular);
