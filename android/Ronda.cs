@@ -20,7 +20,7 @@ public sealed class Ronda : JobService
     if (js.GetPendingJob (Id) is not null) return;
     var j = new JobInfo.Builder (Id, new ComponentName (c, Java.Lang.Class.FromType (typeof (Ronda))))
         .SetPeriodic (15 * 60 * 1000)!
-        .SetRequiredNetworkType (NetworkType.Unmetered)!
+        .SetRequiredNetworkType (NetworkType.Any)! // fora de casa, pelo 4G/5G e o Tailscale
         .SetPersisted (true)!
         .Build ()!;
     js.Schedule (j);

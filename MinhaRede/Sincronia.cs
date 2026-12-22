@@ -10,7 +10,7 @@ internal sealed record Cadastro (List<string> Macs, string? Nome, string? Tipo, 
     bool Entrar, bool Sair, bool? Conta, DateTime? Editado, DateTime Primeira, string? Id = null);
 
 /// <summary>Uma conversa: os cadastros, os fatos que o celular viu sozinho e, na volta, a tela do PC.</summary>
-internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null, List<AvisoDado>? Avisos = null);
+internal sealed record Pacote (List<Cadastro> Cadastros, List<Evento>? Eventos = null, JsonElement? Retrato = null, List<AvisoDado>? Avisos = null, List<string>? Longe = null);
 
 /// <summary>Um aviso que o PC deu (aparelho novo, alarme de entrar/sair, internet): o celular avisa também.</summary>
 internal sealed record AvisoDado (DateTime Hora, string Titulo, string Texto);
@@ -71,6 +71,14 @@ internal sealed class Sincronia (string pasta, Vigilante v)
   /// <summary>PC: atende o celular. Cada conversa: recebe os cadastros dele, aplica os mais novos, devolve os daqui.</summary>
   private readonly List<AvisoDado> _avisos = [];
 
+  /// <summary>Endereço do Tailscale (100.64.0.0/10): por ele o celular acha o PC fora de casa.</summary>
+  internal static bool DeLonge (string ip) => IPAddress.TryParse (ip, out var a) && a.GetAddressBytes () is [100, var b, ..] && b is >= 64 and < 128;
+
+  private static List<string> MeusDeLonge () => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces ()
+      .Where (n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+      .SelectMany (n => n.GetIPProperties ().UnicastAddresses).Select (u => u.Address)
+      .Where (a => a.AddressFamily == AddressFamily.InterNetwork).Select (a => a.ToString ()).Where (DeLonge).ToList ();
+
   /// <summary>Celular: um aviso do PC que ainda não tinha chegado aqui.</summary>
   internal event Action<Aviso>? Chegou;
 
@@ -112,7 +120,7 @@ internal sealed class Sincronia (string pasta, Vigilante v)
     var tela = JsonSerializer.SerializeToElement (v.Retrato (false, false), new JsonSerializerOptions (JsonSerializerDefaults.Web));
     List<AvisoDado> avisos;
     lock (_avisos) avisos = _avisos.ToList ();
-    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), null, tela, avisos), Op)));
+    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (new Pacote (v.Cadastros (), null, tela, avisos, MeusDeLonge ()), Op)));
     (Quando, Erro) = (DateTime.Now, null);
   }
 
@@ -127,12 +135,15 @@ internal sealed class Sincronia (string pasta, Vigilante v)
     if (!Pronta) return false;
     var k = Segredo ();
     var guardado = Path.Combine (pasta, "sync-pc.txt");
-    var ips = (File.Exists (guardado) ? [File.ReadAllText (guardado).Trim ()] : Array.Empty<string> ()).Concat (ondeProcurar).Distinct ();
+    var longe = Path.Combine (pasta, "sync-pc-longe.txt");
+    // Primeiro o PC no Wi-Fi de casa; depois pelo Tailscale (se estiver ligado no celular); por fim, os computadores da rede.
+    var ips = (File.Exists (guardado) ? [File.ReadAllText (guardado).Trim ()] : Array.Empty<string> ())
+        .Concat (File.Exists (longe) ? File.ReadAllLines (longe) : []).Concat (ondeProcurar).Where (i => i.Length > 0).Distinct ();
     foreach (var ip in ips)
       try
       {
         using var c = new TcpClient ();
-        if (!c.ConnectAsync (ip, Porta).Wait (700) || !c.Connected) continue;
+        if (!c.ConnectAsync (ip, Porta).Wait (DeLonge (ip) ? 5000 : 700) || !c.Connected) continue;
         c.ReceiveTimeout = c.SendTimeout = 15000;
         var s = c.GetStream ();
         var enviado = Path.Combine (pasta, "sync-eventos.txt");
@@ -149,7 +160,8 @@ internal sealed class Sincronia (string pasta, Vigilante v)
         var novos = (p.Avisos ?? []).Where (a => a.Hora > ultimo && DateTime.Now - a.Hora < TimeSpan.FromHours (6)).ToList ();
         File.WriteAllText (marca, (p.Avisos is { Count: > 0 } todos ? todos.Max (a => a.Hora) : ultimo).ToString ("O"));
         foreach (var a in novos) Chegou?.Invoke (new (a.Titulo, a.Texto));
-        File.WriteAllText (guardado, ip);
+        if (!DeLonge (ip)) File.WriteAllText (guardado, ip);
+        if (p.Longe is { Count: > 0 } l) File.WriteAllLines (longe, l);
         (Quando, Erro) = (DateTime.Now, null);
         return true;
       }
