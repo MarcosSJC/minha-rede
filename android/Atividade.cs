@@ -38,6 +38,13 @@ public sealed class Atividade : Activity
       _vigilante.Mudou += () => _atual?.Atualizar ();
       _vigilante.Avisar += a => Notificar (app, a);
       _vigilante.Iniciar ();
+      // Leva ao PC o que você mudou aqui e traz o que mudou lá: logo depois de cada edição e a cada volta pela rede.
+      var sinc = new Sincronia (Pasta (app), _vigilante);
+      var v = _vigilante;
+      var trocando = 0;
+      void Trocar () { if (Interlocked.Exchange (ref trocando, 1) == 0) Task.Run (() => { try { sinc.Trocar (v.IpsDeComputadores ()); } finally { trocando = 0; } }); }
+      v.Editou += Trocar;
+      v.Verificou += Trocar;
       return _vigilante;
     }
   }

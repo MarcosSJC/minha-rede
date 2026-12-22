@@ -57,6 +57,7 @@ internal sealed class Janela : Form
 
     _ = Handle; // cria a janela mesmo escondida, para receber mensagens
     _vigilante.Iniciar ();
+    new Sincronia (pasta, _vigilante).Escutar (); // o celular chama aqui para trocar os cadastros
   }
 
   private void NaTela (Action faz)

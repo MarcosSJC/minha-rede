@@ -1,0 +1,121 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace MinhaRede;
+
+/// <summary>O que você cadastrou num aparelho, para levar ao outro. Sem horários de ninguém.</summary>
+internal sealed record Cadastro (List<string> Macs, string? Nome, string? Tipo, string? Dono, string? Comodo, Estado Estado,
+    bool Entrar, bool Sair, bool? Conta, DateTime? Editado, DateTime Primeira);
+
+/// <summary>
+///     PC e celular trocam os cadastros direto pelo Wi-Fi de casa, sem nuvem: o PC escuta na porta 47800 e o celular
+///     chama. Tudo vai cifrado com uma chave que só os dois têm (sync.key); quem não tem a chave não lê nem muda nada.
+/// </summary>
+internal sealed class Sincronia (string pasta, Vigilante v)
+{
+  internal const int Porta = 47800;
+  private static readonly JsonSerializerOptions Op = new () { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+  private string Chave => Path.Combine (pasta, "sync.key");
+  internal bool Pronta => File.Exists (Chave);
+  internal DateTime? Quando { get; private set; }
+  internal string? Erro { get; private set; }
+
+  private byte[] Segredo () => Convert.FromBase64String (File.ReadAllText (Chave).Trim ());
+
+  // AES-CBC + HMAC-SHA256 (cifra e depois assina): funciona igual no Windows e no Android.
+  internal static byte[] Fechar (byte[] segredo, byte[] claro)
+  {
+    using var aes = Aes.Create ();
+    aes.Key = segredo[..32];
+    aes.GenerateIV ();
+    var c = aes.EncryptCbc (claro, aes.IV);
+    byte[] corpo = [.. aes.IV, .. c];
+    return [.. HMACSHA256.HashData (segredo[32..], corpo), .. corpo];
+  }
+
+  internal static byte[]? Abrir (byte[] segredo, byte[] dados)
+  {
+    if (dados.Length < 32 + 16 + 16) return null;
+    var corpo = dados[32..];
+    if (!CryptographicOperations.FixedTimeEquals (HMACSHA256.HashData (segredo[32..], corpo), dados[..32])) return null;
+    using var aes = Aes.Create ();
+    aes.Key = segredo[..32];
+    return aes.DecryptCbc (corpo[16..], corpo[..16]);
+  }
+
+  private static void Escrever (Stream s, byte[] b)
+  {
+    s.Write (BitConverter.GetBytes (b.Length));
+    s.Write (b);
+  }
+
+  private static byte[] Ler (Stream s)
+  {
+    var n = new byte[4];
+    s.ReadExactly (n);
+    var t = BitConverter.ToInt32 (n);
+    if (t is < 0 or > 4_000_000) throw new IOException ("tamanho estranho");
+    var b = new byte[t];
+    s.ReadExactly (b);
+    return b;
+  }
+
+  /// <summary>PC: atende o celular. Cada conversa: recebe os cadastros dele, aplica os mais novos, devolve os daqui.</summary>
+  internal void Escutar () => new Thread (() =>
+  {
+    while (true)
+    {
+      try
+      {
+        var l = new TcpListener (IPAddress.Any, Porta);
+        l.Start ();
+        while (true)
+        {
+          using var c = l.AcceptTcpClient ();
+          c.ReceiveTimeout = c.SendTimeout = 15000;
+          try { Atender (c.GetStream ()); }
+          catch (Exception e) when (e is IOException or SocketException or JsonException or CryptographicException) { /* conversa cortada */ }
+        }
+      }
+      catch (SocketException) { Thread.Sleep (60000); } // porta ocupada: tenta depois
+    }
+  }) { IsBackground = true, Name = "Sincronia" }.Start ();
+
+  private void Atender (Stream s)
+  {
+    if (!Pronta) return;
+    var k = Segredo ();
+    if (Abrir (k, Ler (s)) is not { } claro) return; // sem a chave certa, nem responde
+    v.Aplicar (JsonSerializer.Deserialize<List<Cadastro>> (claro, Op) ?? []);
+    Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (v.Cadastros (), Op)));
+    (Quando, Erro) = (DateTime.Now, null);
+  }
+
+  /// <summary>Celular: procura o PC e troca os cadastros. Devolve se conseguiu.</summary>
+  internal bool Trocar (IEnumerable<string> ondeProcurar)
+  {
+    if (!Pronta) return false;
+    var k = Segredo ();
+    var guardado = Path.Combine (pasta, "sync-pc.txt");
+    var ips = (File.Exists (guardado) ? [File.ReadAllText (guardado).Trim ()] : Array.Empty<string> ()).Concat (ondeProcurar).Distinct ();
+    foreach (var ip in ips)
+      try
+      {
+        using var c = new TcpClient ();
+        if (!c.ConnectAsync (ip, Porta).Wait (700) || !c.Connected) continue;
+        c.ReceiveTimeout = c.SendTimeout = 15000;
+        var s = c.GetStream ();
+        Escrever (s, Fechar (k, JsonSerializer.SerializeToUtf8Bytes (v.Cadastros (), Op)));
+        if (Abrir (k, Ler (s)) is not { } claro) continue;
+        v.Aplicar (JsonSerializer.Deserialize<List<Cadastro>> (claro, Op) ?? []);
+        File.WriteAllText (guardado, ip);
+        (Quando, Erro) = (DateTime.Now, null);
+        return true;
+      }
+      catch (Exception e) when (e is IOException or SocketException or AggregateException or JsonException or CryptographicException) { /* tenta o próximo */ }
+    Erro = "Não achei o PC na rede.";
+    return false;
+  }
+}

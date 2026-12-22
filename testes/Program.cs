@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Diagnostics;
 using MinhaRede;
 
@@ -255,6 +256,25 @@ var ld = Decos.Ler (dl, cl);
 Ok ("deco: lê wi-fi 5 GHz e o Deco", ld.Clientes["AA-BB-CC-00-00-01"] == new Ligacao (false, "5 GHz", "AA-BB-CC-00-00-10", false));
 Ok ("deco: cabo, 2,4 GHz de visitas, ignora desligado", ld.Clientes["AA-BB-CC-00-00-02"].Cabo && ld.Clientes["AA-BB-CC-00-00-03"] is { Banda: "2,4 GHz", Visitas: true } && !ld.Clientes.ContainsKey ("AA-BB-CC-00-00-04"));
 Ok ("deco: nome do Deco em base64", ld.Nomes["AA-BB-CC-00-00-10"] == "Sala");
+// ---------- Sincronia PC <-> celular ----------
+{
+  var k = RandomNumberGenerator.GetBytes (64);
+  var cf = Sincronia.Fechar (k, "olá"u8.ToArray ());
+  Ok ("sincronia: abre com a chave certa", Sincronia.Abrir (k, cf) is { } aberto && System.Text.Encoding.UTF8.GetString (aberto) == "olá");
+  Ok ("sincronia: chave errada não abre", Sincronia.Abrir (RandomNumberGenerator.GetBytes (64), cf) is null);
+  cf[^1] ^= 1;
+  Ok ("sincronia: mexido no caminho não abre", Sincronia.Abrir (k, cf) is null);
+  string Pasta (Dados d) { var p = Path.Combine (Path.GetTempPath (), "mr-sinc-" + Guid.NewGuid ().ToString ("N")); new Arquivos (p).Gravar (d); return p; }
+  Dados Um () => new () { Fichas = [new Ficha { Id = "a1", Macs = ["AA-BB-CC-00-00-01"], Nome = "Celular", Estado = Estado.Meu }] };
+  var sPc = new Vigilante (new Arquivos (Pasta (Um ())), new Copia (null));
+  var sCel = new Vigilante (new Arquivos (Pasta (Um ())), new Copia (null));
+  sCel.Mexer ("a1", f => (f.Nome, f.Dono) = ("Celular da Ana", "Ana"));
+  Ok ("sincronia: nome mudado no celular chega ao PC", sPc.Aplicar (sCel.Cadastros ()) == 1 && sPc.Cadastros ()[0] is { Nome: "Celular da Ana", Dono: "Ana" });
+  Ok ("sincronia: o mais velho não sobrescreve o novo", sCel.Aplicar (new Vigilante (new Arquivos (Pasta (Um ())), new Copia (null)).Cadastros ()) == 0 && sCel.Cadastros ()[0].Nome == "Celular da Ana");
+  Thread.Sleep (20);
+  sPc.Mexer ("a1", f => f.Comodo = "Sala");
+  Ok ("sincronia: e volta para o celular", sCel.Aplicar (sPc.Cadastros ()) == 1 && sCel.Cadastros ()[0].Comodo == "Sala");
+}
 Console.WriteLine (falhas == 0 ? "TUDO CERTO" : $"{falhas} FALHAS");
 return falhas;
 

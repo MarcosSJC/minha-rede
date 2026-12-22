@@ -356,6 +356,7 @@ internal sealed class Vigilante
     }
     if (copia is not null && quantos > 0) _copia.Guardar (roteador, copia, quantos, DateTime.Now);
     Mudou?.Invoke ();
+    Verificou?.Invoke ();
     foreach (var a in avisos) Avisar?.Invoke (a);
   }
 
@@ -375,9 +376,60 @@ internal sealed class Vigilante
       if (_vigia.Dados.Fichas.Find (f => f.Id == id) is { } f)
       {
         faz (f);
+        f.Editado = DateTime.Now;
         Guardar (true);
       }
     Mudou?.Invoke ();
+    Editou?.Invoke ();
+  }
+
+  /// <summary>Você mudou algum cadastro: hora de contar ao outro aparelho (PC ou celular).</summary>
+  internal event Action? Editou;
+
+  /// <summary>Uma volta pela rede terminou.</summary>
+  internal event Action? Verificou;
+
+  // ---------- Sincronia com o outro aparelho ----------
+  /// <summary>Onde o PC pode estar: computadores conectados agora.</summary>
+  internal List<string> IpsDeComputadores ()
+  {
+    lock (_trava)
+      return _vigia.Dados.Fichas.Where (f => f.Presente && f.TipoVisivel == "notebook" && f.Palpite?.Acho != "este computador" && f.Ip.Length > 0)
+          .OrderByDescending (f => f.Ultima).Select (f => f.Ip).ToList ();
+  }
+
+  internal List<Cadastro> Cadastros ()
+  {
+    lock (_trava)
+      return _vigia.Dados.Fichas.Where (f => f.Estado != Estado.Novo || f.Editado is not null)
+          .Select (f => new Cadastro (f.Macs.ToList (), f.Nome, f.Tipo, f.Dono, f.Comodo, f.Estado, f.AlarmeEntrar, f.AlarmeSair, f.ContaPessoa, f.Editado, f.Primeira)).ToList ();
+  }
+
+  /// <summary>Fica com o cadastro mais novo de cada aparelho. Devolve quantos mudaram aqui.</summary>
+  internal int Aplicar (List<Cadastro> outros)
+  {
+    var n = 0;
+    lock (_trava)
+    {
+      foreach (var c in outros)
+      {
+        var f = _vigia.Dados.Fichas.FirstOrDefault (f => f.Macs.Intersect (c.Macs).Any ());
+        if (f is null)
+        {
+          if (c.Editado is null) continue;
+          f = new Ficha { Macs = c.Macs.ToList (), Primeira = c.Primeira, Ultima = c.Primeira };
+          _vigia.Dados.Fichas.Add (f);
+        }
+        else if ((c.Editado ?? DateTime.MinValue) <= (f.Editado ?? DateTime.MinValue)) continue;
+        (f.Nome, f.Tipo, f.Dono, f.Comodo, f.Estado, f.AlarmeEntrar, f.AlarmeSair, f.ContaPessoa, f.Editado) =
+            (c.Nome, c.Tipo, c.Dono, c.Comodo, c.Estado, c.Entrar, c.Sair, c.Conta, c.Editado);
+        foreach (var m in c.Macs.Where (m => !f.Macs.Contains (m))) f.Macs.Insert (0, m);
+        n++;
+      }
+      if (n > 0) Guardar (true);
+    }
+    if (n > 0) Mudou?.Invoke ();
+    return n;
   }
 
   internal void AlarmeNovo (bool v)

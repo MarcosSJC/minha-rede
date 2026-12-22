@@ -35,6 +35,8 @@ internal sealed class Ficha
   public bool? ContaPessoa { get; set; }
   /// <summary>Períodos em que respondeu, dos últimos 14 dias.</summary>
   public List<Periodo> Sessoes { get; set; } = [];
+  /// <summary>Quando você mudou o cadastro (nome, dono, cômodo, tipo, alarmes) pela última vez: vale o mais novo entre PC e celular.</summary>
+  public DateTime? Editado { get; set; }
 
   [JsonIgnore] public string NomeVisivel => Nome ?? Palpite?.Nome ?? "Aparelho sem nome";
   [JsonIgnore] public string TipoVisivel => Tipo ?? Palpite?.Tipo ?? "outro";
