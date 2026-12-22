@@ -126,29 +126,39 @@ internal sealed partial class Roteador (string pasta)
     {
       Sessao (endereco, a, p =>
       {
-        void Ligar (JsonElement m, string v) => Certo (p (Filtro + "mode", Dados (new { method = "set", @params = new { enable = v, filter_mode = "black", interfaces = m.GetProperty ("interfaces") } })));
+        // Ele devolve "interfaces" como lista, mas só aceita como texto (código 4004). "WAN" é só o caminho para a internet: a rede de casa continua.
+        void Ligar (bool sim) => Certo (p (Filtro + "mode", Dados (new { method = "set", @params = new { enable = sim ? "on" : "off", filter_mode = "black", interfaces = sim ? "WAN" : "ALL" } })));
+        void Tirar (Func<(string Mac, string Nome), bool> quais)
+        {
+          for (var l = ListaBloqueio (p); l.FindIndex (x => quais (x)) is >= 0 and var i;)
+          {
+            Certo (p (Filtro + "black_list", Dados (new { method = "delete", @params = new { key = l[i].Nome, index = i.ToString () } })));
+            var agora = ListaBloqueio (p);
+            if (agora.Count >= l.Count) throw new ErroRoteador ("O roteador não tirou o aparelho da lista de bloqueio.");
+            l = agora;
+          }
+        }
+        static string NomeNaLista (string mac) => "MR" + mac.Replace ("-", "");
         var modo = ModoBloqueio (p);
         var ligado = modo.GetProperty ("enable").GetString () == "on";
         if (modo.GetProperty ("filter_mode").GetString () != "black") throw new ErroRoteador ("O filtro do roteador está no modo \"só os permitidos\". Não mexi, para não derrubar ninguém.");
+        // Filtro desligado com nomes meus na lista: sobra de um corte que não se completou.
+        if (!ligado) Tirar (x => x.Nome == NomeNaLista (x.Mac));
         var lista = ListaBloqueio (p);
         if (cortar)
         {
           // Lista já preenchida com o filtro desligado: ligar cortaria também esses outros.
           if (!ligado && lista.Any (x => !macs.Contains (x.Mac))) throw new ErroRoteador ("Já há outros aparelhos na lista de bloqueio do roteador, que está desligada. Não mexi, para não cortar a internet deles.");
           foreach (var mac in macs.Where (m => lista.All (x => x.Mac != m)))
-            Certo (p (Filtro + "black_list", Dados (new { method = "add", @params = new { index = 0, old = "add", @new = new { name = "MR" + mac.Replace ("-", ""), mac }, key = "add" } })));
-          if (!ligado) Ligar (modo, "on");
+            Certo (p (Filtro + "black_list", Dados (new { method = "add", @params = new { index = 0, old = "add", @new = new { name = NomeNaLista (mac), mac }, key = "add" } })));
+          if (!ligado)
+            try { Ligar (true); }
+            catch (ErroRoteador) { Tirar (x => x.Nome == NomeNaLista (x.Mac)); throw; }
         }
         else
         {
-          while (lista.FindIndex (x => macs.Contains (x.Mac)) is >= 0 and var i)
-          {
-            Certo (p (Filtro + "black_list", Dados (new { method = "delete", @params = new { key = lista[i].Nome, index = i.ToString () } })));
-            var agora = ListaBloqueio (p);
-            if (agora.Count >= lista.Count) throw new ErroRoteador ("O roteador não tirou o aparelho da lista de bloqueio.");
-            lista = agora;
-          }
-          if (ligado && lista.Count == 0) Ligar (modo, "off"); // deixa o roteador como estava antes do primeiro corte
+          Tirar (x => macs.Contains (x.Mac));
+          if (ligado && ListaBloqueio (p).Count == 0) Ligar (false); // deixa o roteador como estava antes do primeiro corte
         }
         if (!LerBloqueio (p) || macs.Any (m => Bloqueados!.Contains (m) != cortar)) throw new ErroRoteador ("Pedi ao roteador, mas ao conferir ele não tinha mudado.");
         return 0;

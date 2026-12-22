@@ -345,6 +345,12 @@ int Roteador1 (string url)
   V ("liberar um não libera o outro", Modo ("filtro") == "on 1" && r.Bloqueados!.SetEquals (dois));
   r.Cortar (url, dois, false);
   V ("liberar o último desliga o filtro", Modo ("filtro") == "off 0");
+  Modo ("teima");
+  V ("roteador recusa ligar: avisa e não deixa sobra", Falha (() => r.Cortar (url, um, true)).Contains ("4004") && Modo ("filtro") == "off 0");
+  Modo ("aceita"); Modo ("sobra");
+  r.Cortar (url, dois, true);
+  V ("sobra de corte incompleto é limpa", Modo ("filtro") == "on 1" && r.Bloqueados!.SetEquals (dois));
+  r.Cortar (url, dois, false);
   Modo ("dormente");
   V ("lista de outros desligada: não mexe", Falha (() => r.Cortar (url, um, true)).Contains ("Não mexi") && Modo ("filtro") == "off 1");
   Modo ("branco");

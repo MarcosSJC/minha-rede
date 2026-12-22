@@ -18,6 +18,8 @@ class H(http.server.BaseHTTPRequestHandler):
         m = self.path.split('/')[-1]
         if m == 'tentativas': return self.fala(str(E['tentativas']))
         if m == 'filtro': return self.fala(F['modo']['enable'] + ' ' + str(len(F['lista'])))
+        if m in ('teima', 'aceita'): F['teima'] = m == 'teima'; return self.fala('')
+        if m == 'sobra': F['lista'] = [dict(name='MRAABBCC000008', mac='AA-BB-CC-00-00-08')]; return self.fala('')
         if m == 'branco': F['modo']['filter_mode'] = 'white'; return self.fala('')
         if m == 'dormente': F['lista'] = [dict(name='outro', mac='AA-BB-CC-00-00-09')]; return self.fala('')
         E.update(modo=m, tentativas=0); self.fala(str(E['sessoes']))
@@ -42,7 +44,9 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.fala({'result': [dict(name=n, macaddr=m, ipaddr='192.168.1.9', leasetime='1:2:3', interface='LAN') for n, m in
                 [('A23-de-Ana', '02-00-00-00-00-04'), ('--', '18-0B-1B-00-00-01'), *([tuple(sys.argv[4].split(','))] if len(sys.argv) > 4 else []), ('Redmi-Note-11', '02:00:00:00:00:07')]], 'error_code': '0'})
         if cam == 'admin/mac_filter?form=mode':
-            if d['method'] == 'set': F['modo'].update(d['params'])
+            if d['method'] == 'set':
+                if not isinstance(d['params']['interfaces'], str) or F.get('teima'): return self.fala({'error_code': '4004'})
+                F['modo'].update(d['params'], interfaces=[d['params']['interfaces']])
             return self.fala({'result': F['modo'], 'error_code': '0'})
         if cam == 'admin/mac_filter?form=black_list':
             if d['method'] == 'add': F['lista'].append(d['params']['new']); return self.fala({'result': d['params']['new'], 'error_code': '0'})
