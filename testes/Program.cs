@@ -59,6 +59,13 @@ foreach (var min in new[] { 20, 40, 41, 150 })
   v.Presenca (soma, eu, R, t0.AddMinutes (min));
 }
 Ok ("celular dormindo que o Deco ainda vê: continua conectado", v.Achar (CEL)!.Presente && !v.Eventos.Any (e => e.Texto.Contains ("saiu")));
+v = Pronto ();
+v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (2)); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (3));
+Ok ("tela: calado 3 min ainda aparece conectado", v.Dados.Online (v.Achar (CEL)!));
+v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (6));
+Ok ("tela: calado 6 min já aparece cinza, sem registrar saída ainda", !v.Dados.Online (v.Achar (CEL)!) && v.Dados.Online (v.Achar (TV)!) && !v.Eventos.Any (e => e.Texto.Contains ("saiu")));
+v.Presenca (M (R, TV, PC, CEL), eu, R, t0.AddMinutes (8));
+Ok ("tela: voltou a responder, volta a conectado", v.Dados.Online (v.Achar (CEL)!));
 v = Pronto (); v.LeituraDosDecos ([TV]);
 v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (6)); v.Presenca (M (R, TV, PC), eu, R, t0.AddMinutes (7));
 Ok ("uma leitura dos Decos sem ele: ainda espera", v.Achar (CEL)!.Presente);

@@ -307,7 +307,7 @@ function internet(){const n=E.internet,[,cor,est]=NET(),D=864e5,h=new Date();h.s
  <div class="alarme"><label><input type="checkbox" id="anet" ${n.alarme?'checked':''}>Avisar quando a internet cair e voltar</label><small>Verifico a cada 15 segundos, só com o PC ligado. Queda de poucos segundos pode passar sem registro.</small></div>`,{net:1});$('#painel').classList.add('largo')}
 function gente(){const G={};E.fichas.filter(f=>f.dono&&f.dono.trim()&&GR[f.t]!='rede'&&(f.st=='Meu'||f.st=='Visita')).forEach(f=>(G[f.dono.trim().toLowerCase()]??=[]).push(f));
  const mov=['celular','relogio','notebook','outro'];
- fixo(`${X}<h2>Quem está em casa</h2><div class="acho">Sei pelo celular de cada pessoa. <b>Não é exato:</b> quem desliga o Wi-Fi do celular parece ter saído. Digo que saiu uns 5 minutos depois que o celular some do Wi-Fi dos Decos. Sem a confirmação deles, espero meia hora sem resposta.</div>
+ fixo(`${X}<h2>Quem está em casa</h2><div class="acho">Sei pelo celular de cada pessoa. <b>Não é exato:</b> quem desliga o Wi-Fi do celular parece ter saído. Fica como fora depois de uns 5 minutos sem o celular responder e sem os Decos o verem no Wi-Fi.</div>
  <div class="lista">${Object.keys(G).sort((a,b)=>a.localeCompare(b)).map(k=>{const l=G[k],d=l[0].dono.trim(),p=E.pessoas.find(p=>p.nome.toLowerCase()==k),A=l.filter(f=>mov.includes(f.t));return !A.length?'':`${p?pessoa(p):`<span class="pes fora"><i>${esc([...d][0].toUpperCase())}</i><span><b>${esc(d)}</b><small>${A.some(f=>f.conta)?'visita, já saiu':'nenhum aparelho marcado'}</small></span></span>`}${A.map(f=>`<label><input type="checkbox" class="conta" id="c${f.id}" data-id="${f.id}" ${f.conta?'checked':''}>${ic(f.t)}<span>${esc(f.n)}<br><small>${f.on?'conectado':esc(visto(f))}</small></span></label>`).join('')}`}).join('')}</div>
  <div class="alarme"><small>Marque só o aparelho que a pessoa leva quando sai. Desmarque todos para ela não aparecer. Para acrescentar alguém, abra o celular da pessoa e preencha "De quem é".</small></div>`,{gente:1})}
 const X='<button class="x" aria-label="Fechar">×</button>';
@@ -347,8 +347,7 @@ function corte(f){if(f.eu||f.pc||GR[f.t]=='rede')return '';const b=(t,v,c)=>`<bu
 let htmlCorte='';
 function poeCorte(novo){const c=$('#corte'),f=aberto&&aberto.ficha&&achar(aberto.ficha);if(!c||!f)return;const h=corte(f);if(novo||h!=htmlCorte)c.innerHTML=htmlCorte=h}
 const pistas=f=>`<h3>Pistas que encontrei</h3><ul class="pistas">${f.pistas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-function horarios(f){const D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';const S=juntas(f.sessoes);if(f.on&&S.length)S.at(-1).ate=new Date().toISOString(); // enquanto não confirmo que saiu, a barra vai até agora, como no menu principal
-
+function horarios(f){const D=864e5,h=new Date();h.setHours(0,0,0,0);let o='';const S=juntas(f.sessoes);
  const I=(L,a)=>L.map(s=>[Math.max(0,(new Date(s.de)-a)/D),Math.min(1,(new Date(s.ate)-a)/D)]).filter(x=>x[1]>=x[0]);
  const r=(x,c)=>`<rect x="${x[0]*1000}" width="${Math.max(4,(x[1]-x[0])*1000)}" height="16" fill="${c}"/>`;
  for(let i=0;i<7;i++){const a=new Date(h);a.setDate(a.getDate()-i);const v=I(E.vigias,a);if(!v.length)continue;

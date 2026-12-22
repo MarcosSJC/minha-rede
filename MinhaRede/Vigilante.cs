@@ -633,7 +633,7 @@ internal sealed class Vigilante
         eventos = _historico.Select (e => new { hora = e.Hora, texto = e.Texto }),
         fichas = fs.Select (f => new
         {
-          id = f.Id, n = f.Nome ?? numero.GetValueOrDefault (f.Id) ?? f.NomeVisivel, t = f.TipoVisivel, st = f.Estado.ToString (), on = f.Presente,
+          id = f.Id, n = f.Nome ?? numero.GetValueOrDefault (f.Id) ?? f.NomeVisivel, t = f.TipoVisivel, st = f.Estado.ToString (), on = _vigia.Dados.Online (f),
           eu = f.Palpite?.Acho == "este computador", s = f.Palpite?.Sub, acho = f.Palpite?.Acho, pq = f.Palpite?.Porque, c = f.Palpite?.Certeza ?? 0,
           dono = f.Dono, comodo = f.Comodo, prim = f.Primeira, ult = f.Ultima, ip = f.Ip, macs = f.Macs,
           fab = Identificacao.Fabricante (f.Macs[0]) ?? (Identificacao.Privado (f.Macs[0]) ? "endereço privado" : "desconhecido"), mesmo = f.MesmoQue,
@@ -649,7 +649,7 @@ internal sealed class Vigilante
   {
     lock (_trava)
     {
-      var on = _vigia.Dados.Fichas.Where (f => f.Presente && !f.DeRede).ToList ();
+      var on = _vigia.Dados.Fichas.Where (f => _vigia.Dados.Online (f) && !f.DeRede).ToList ();
       return _situacao switch
       {
         "falhou" => "Não consegui verificar a rede",

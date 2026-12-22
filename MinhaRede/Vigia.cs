@@ -83,6 +83,8 @@ internal sealed class Dados
   /// <summary>Nome que você deu a cada porta de internet do roteador (WAN1, WAN2…).</summary>
   public Dictionary<string, string> NomesWan { get; set; } = [];
   public DateTime? UltimaBoa { get; set; }
+  /// <summary>O que a tela mostra: cinza com 5 min sem responder (nem aos Decos), igual ao gráfico. O registro de saída espera a confirmação.</summary>
+  internal bool Online (Ficha f) => f.Presente && !(f.Faltas > 1 && UltimaBoa - f.Ultima >= TimeSpan.FromMinutes (5));
   public List<Ficha> Fichas { get; set; } = [];
   /// <summary>MACs com a internet cortada, da última vez que o roteador disse.</summary>
   public HashSet<string> Cortados { get; set; } = [];
@@ -262,7 +264,7 @@ internal sealed class Vigia (Dados dados)
   internal List<Pessoa> Pessoas () => dados.Fichas
       .Where (f => f.Conta && f.Estado is Estado.Meu or Estado.Visita && !string.IsNullOrWhiteSpace (f.Dono))
       .GroupBy (f => f.Dono!.Trim (), StringComparer.CurrentCultureIgnoreCase)
-      .Select (g => new Pessoa (g.Key, g.Any (f => f.Presente), g.All (f => f.Estado == Estado.Visita), g.Max (f => f.Ultima)))
+      .Select (g => new Pessoa (g.Key, g.Any (dados.Online), g.All (f => f.Estado == Estado.Visita), g.Max (f => f.Ultima)))
       .Where (p => p.EmCasa || !p.Visita)
       .OrderBy (p => p.Visita).ThenBy (p => p.Nome, StringComparer.CurrentCultureIgnoreCase).ToList ();
 
