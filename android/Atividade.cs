@@ -56,10 +56,10 @@ public sealed class Atividade : Activity
     base.OnCreate (estado);
     _atual = this;
     Window!.SetStatusBarColor (Color.ParseColor ("#3700B3"));
-    Window.SetNavigationBarColor (Color.ParseColor ("#F3F7FC"));
+    Window.SetNavigationBarColor (Color.ParseColor ("#4A5262"));
 
     var fundo = new FrameLayout (this);
-    fundo.SetBackgroundColor (Color.ParseColor ("#F3F7FC"));
+    fundo.SetBackgroundColor (Color.ParseColor ("#4A5262")); // cinza escuro atrás dos botões do Android, embaixo
     var faixa = new View (this);
     faixa.SetBackgroundColor (Color.ParseColor ("#3700B3"));
     _tela = new WebView (this);
@@ -68,9 +68,8 @@ public sealed class Atividade : Activity
     fundo.AddView (faixa, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, 0));
     fundo.SetOnApplyWindowInsetsListener (new Margens (faixa, _tela));
     SetContentView (fundo);
-    // Barra de cima roxa com letras brancas; barra de baixo clara com botões escuros.
-    Window.InsetsController?.SetSystemBarsAppearance ((int)WindowInsetsControllerAppearance.LightNavigationBars,
-        (int)(WindowInsetsControllerAppearance.LightNavigationBars | WindowInsetsControllerAppearance.LightStatusBars));
+    // Barra de cima roxa e de baixo cinza escuro, as duas com letras e botões brancos.
+    Window.InsetsController?.SetSystemBarsAppearance (0, (int)(WindowInsetsControllerAppearance.LightNavigationBars | WindowInsetsControllerAppearance.LightStatusBars));
 
     var s = _tela.Settings;
     s.JavaScriptEnabled = true;
