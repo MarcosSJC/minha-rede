@@ -9,3 +9,7 @@ previas/*.png
 # Dados reais da rede de casa (MACs, nomes): ficam só neste PC
 pesquisa/3-minha-rede.md
 previas/previa.html
+
+# Manual particular e ferramentas locais (dados reais da casa)
+CLAUDE.local.md
+local/
