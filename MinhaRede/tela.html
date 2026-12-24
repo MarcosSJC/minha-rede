@@ -381,10 +381,10 @@ function qual(id){const f=achar(id);if(!f){fecha();return}const e=E.observando&&
  ${e=='conectado'?'<p style="margin:0;line-height:1.5">Desligue o Wi-Fi do celular que você acha que é, ou tire o aparelho da tomada. Se for ele, em menos de um minuto aparece aqui <b>"Sumiu!"</b>.</p>':''}
  <div class="bs">${e=='conectado'?'':`<button class="b agua" data-a="nomear" data-k="${id}">Dar um nome</button>`}<button class="b vazio" data-a="fechar">${e=='conectado'?'Parar':'Não era ele'}</button></div>${dados(f)}${pistas(f)}${alarme(f)}${horarios(f)}`,{qual:id,e,p:f.pistas.join()})}
 function copia(b,l){const t=document.createElement('textarea');t.value=l.join('\n');b.after(t);t.select();document.execCommand('copy');t.remove();b.textContent='Copiado'}
-/* Clicar na tela principal, fora do quadro aberto, fecha o quadro. Vale onde o clique começou: selecionar um texto do quadro e soltar o mouse fora não fecha. */
+/* Só no PC: clicar na tela principal, fora do quadro aberto, fecha o quadro. Vale onde o clique começou: selecionar um texto do quadro e soltar o mouse fora não fecha. */
 let comecouFora=false;
 document.addEventListener('pointerdown',e=>{comecouFora=!e.target.closest('#painel')},true);
-document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(comecouFora&&!$('#painel').hidden&&!ev.target.closest('#painel,input,select,label,a'))fecha();return}const s=b.dataset;
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(comecouFora&&!document.documentElement.classList.contains('celular')&&!$('#painel').hidden&&!ev.target.closest('#painel,input,select,label,a'))fecha();return}const s=b.dataset;
  // Tocar de novo no botão que abriu o quadro fecha o quadro e volta para a tela principal.
  const chave=(s.a||'')+'|'+(s.k||'')+'|'+(s.id||''),fora=!b.closest('#painel');
  if(fora&&chave!='||'&&!$('#painel').hidden&&quemAbriu===chave){fecha();return}
