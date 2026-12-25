@@ -8,10 +8,13 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Ferramentas
         run: |
           sudo xcode-select -s /Applications/Xcode_26.6.app
+          # O Mac traz também o .NET 11: sem isto ele seria o escolhido.
+          echo '{"sdk":{"version":"10.0.400","rollForward":"latestPatch"}}' > global.json
+          dotnet --version
           # Esta versão é a que combina com o Xcode 26.6.
           dotnet workload install ios --version 10.0.401
       - name: Montar o IPA
@@ -21,7 +24,7 @@ jobs:
           mkdir -p ipa/Payload && cp -R "$app" ipa/Payload/
           (cd ipa && zip -qry ../MinhaRede-sem-assinatura.ipa Payload)
           ls -lh MinhaRede-sem-assinatura.ipa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ipa
           path: MinhaRede-sem-assinatura.ipa
@@ -52,7 +55,7 @@ jobs:
           cp "$dados/erros.txt" fotos/ 2>/dev/null || true
           cat fotos/pc.txt
           grep -q 'conversou com o celular' fotos/pc.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: fotos
