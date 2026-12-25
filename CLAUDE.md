@@ -44,7 +44,7 @@ Instalar no PC:
 
 Instalar no celular: `dotnet build -c Debug` em `android/`, depois `adb install -r` do `br.minharede.app-Signed.apk`. No Git Bash, usar `MSYS_NO_PATHCONV=1`.
 
-Gerar o IPA do iPhone: só num Mac. `gh workflow run iphone.yml` monta no GitHub o que está na `main` de lá, testa no iPhone simulado e entrega dois pacotes: `ipa` (sem assinatura, o dono assina) e `fotos`. O iPhone precisa do arquivo `sync.key` do PC, que nunca vai dentro do app nem para o git.
+Gerar o IPA do iPhone: só num Mac. O caminho mais rápido é o Codemagic (`codemagic.yaml`, começa pelo site, com o que está na `main` do GitHub). De reserva, `gh workflow run iphone.yml` monta no GitHub o que está na `main` de lá, testa no iPhone simulado e entrega dois pacotes: `ipa` (sem assinatura, o dono assina) e `fotos`. O iPhone precisa do arquivo `sync.key` do PC, que nunca vai dentro do app nem para o git.
 
 Conferir a tela: a versão Debug abre a porta 9333 (CDP). `local/abrir_teste.sh` troca o app instalado pelo de teste, `node local/cdp.mjs saida.png "<js>"` roda e fotografa, `local/fechar_teste.sh` volta o instalado. Nunca deixar o instalado e o de teste abertos juntos.
 
