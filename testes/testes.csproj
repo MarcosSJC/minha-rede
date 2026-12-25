@@ -5,6 +5,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- pc_falso é outro projeto, dentro desta pasta. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);pc_falso/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\MinhaRede\Rede.cs;..\MinhaRede\Descoberta.cs;..\MinhaRede\Identificacao.cs;..\MinhaRede\Vigia.cs;..\MinhaRede\Internet.cs;..\MinhaRede\Copia.cs;..\MinhaRede\Escuta.cs;..\MinhaRede\Roteador.cs;..\MinhaRede\Decos.cs;..\MinhaRede\Cofre.cs;..\MinhaRede\Sincronia.cs;..\MinhaRede\Vigilante.cs" />

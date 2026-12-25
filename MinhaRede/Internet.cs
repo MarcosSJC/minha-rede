@@ -233,7 +233,7 @@ internal static class Internet
   /// </summary>
   private static Sonda Sondar (IPAddress a, IPAddress roteador)
   {
-#if ANDROID
+#if ANDROID || IOS
     return Rede.Sondar (a, roteador);
 #else
     using var p = new Ping ();

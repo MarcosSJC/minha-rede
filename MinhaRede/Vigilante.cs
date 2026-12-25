@@ -54,7 +54,7 @@ internal sealed class Vigilante
     foreach (var f in _vigia.Dados.Fichas) if (f.Pistas is { } p) _pistas[f.Macs[^1]] = p;
     // Ao abrir, ninguém está "presente" até responder. Isso não registra saída nem chegada.
     if (_vigia.Dados.Fichas.Count > 0) _situacao = "retrato";
-#if ANDROID
+#if ANDROID || IOS
     Rede.Aprender (_vigia.Dados);
 #endif
     // Os Decos respondem rápido: lê já na abertura, sem esperar o roteador.
@@ -107,7 +107,7 @@ internal sealed class Vigilante
 
   internal void DosDecos (LeituraDecos r)
   {
-#if ANDROID
+#if ANDROID || IOS
     Rede.Aprender (r);
 #endif
     Ligar (r);
@@ -135,7 +135,7 @@ internal sealed class Vigilante
     _tentouDecos = DateTime.Now;
     if (Decos.Ler (EnderecosDecos ()) is not { } r) { _falhasDecos++; return; }
     _falhasDecos = 0;
-#if ANDROID
+#if ANDROID || IOS
     Rede.Aprender (r);
 #endif
     Ligar (r);

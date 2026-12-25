@@ -12,7 +12,8 @@ O que ele faz está no README.md. Aqui está como trabalhar nele.
 - `MinhaRede/Vigilante.cs`: o laço que varre a rede, junta tudo e monta o `Retrato` que a tela desenha.
 - `Roteador.cs` (TP-Link ER605), `Decos.cs` (TP-Link Deco M4), `Internet.cs` (quedas), `Escuta.cs` e `Descoberta.cs` (pistas), `Identificacao.cs` (palpite do que é), `Sincronia.cs` (PC e celular), `Copia.cs`, `Cofre.cs` (senhas).
 - `android/`: o que é só do Android; o resto vem por link de `MinhaRede/`.
-- `testes/`: testes das regras e o roteador falso.
+- `ios/`: a casca do iPhone. Primeira versão: só mostra a tela do PC e leva para ele o que mudar; não vigia nem guarda senha.
+- `testes/`: testes das regras, o roteador falso e o PC falso (`pc_falso/`, casa inventada, para testar o celular).
 - `local/` (fora do git): scripts de teste com a tela e dados de exemplo.
 - Dados do app instalado: `%APPDATA%\MinhaRede`. No Android: `/sdcard/Android/data/br.minharede.app/files`.
 
@@ -43,6 +44,8 @@ Instalar no PC:
 
 Instalar no celular: `dotnet build -c Debug` em `android/`, depois `adb install -r` do `br.minharede.app-Signed.apk`. No Git Bash, usar `MSYS_NO_PATHCONV=1`.
 
+Gerar o IPA do iPhone: só num Mac. `gh workflow run iphone.yml` monta no GitHub o que está na `main` de lá, testa no iPhone simulado e entrega dois pacotes: `ipa` (sem assinatura, o dono assina) e `fotos`. O iPhone precisa do arquivo `sync.key` do PC, que nunca vai dentro do app nem para o git.
+
 Conferir a tela: a versão Debug abre a porta 9333 (CDP). `local/abrir_teste.sh` troca o app instalado pelo de teste, `node local/cdp.mjs saida.png "<js>"` roda e fotografa, `local/fechar_teste.sh` volta o instalado. Nunca deixar o instalado e o de teste abertos juntos.
 
 ## Armadilhas já conhecidas
@@ -50,6 +53,7 @@ Conferir a tela: a versão Debug abre a porta 9333 (CDP). `local/abrir_teste.sh`
 - **ER605:** login RSA, precisa de `Referer`, uma sessão por vez. `mac_filter?form=mode` devolve `interfaces` como lista, mas no `set` só aceita texto (`"WAN"`); lista dá código 4004. Para apagar da lista, a chave é o **nome** da entrada. Código 700 sem contagem de tentativas é recusa passageira.
 - **Deco M4:** só o Deco principal responde por todos, e a lista tem que ser pedida Deco por Deco. Uma sessão por vez: duas ao mesmo tempo dão erro de cifra (padding). Só lista quem está conectado agora. Este modelo não tem "Preferência de conexão".
 - **Android:** sem acesso a MAC. O `Ping` do .NET derruba o app; usar o do Java. Com a tela apagada, o Doze corta a rede do app, então a sincronia só acontece nas janelas do sistema ou ao abrir o app.
+- **iPhone:** o iOS não deixa vigiar com o app fechado, não mostra MAC e pede permissão para a rede local. O .NET do iPhone só monta com o Xcode da mesma versão: o par está fixo em `.github/workflows/iphone.yml`.
 - **tela.html:** muitas funções estão em uma linha só; comentário `//` no meio engole o resto. Usar `/* */`.
 - Medir se os quadros ganharam barra de rolagem depois de mudar o desenho.
 

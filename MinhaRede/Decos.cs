@@ -316,7 +316,7 @@ internal sealed class CifraDeco
 }
 
 /// <summary>Janela da senha dos Decos. Fica fora da página para a senha não passar por ela.</summary>
-#if !ANDROID
+#if !ANDROID && !IOS
 internal sealed class SenhaDecos : Form
 {
   internal SenhaDecos (Decos decos, Func<List<string>> enderecos, Action<LeituraDecos> leu)

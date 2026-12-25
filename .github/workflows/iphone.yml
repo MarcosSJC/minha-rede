@@ -1,0 +1,60 @@
+# Monta o app do iPhone num Mac do GitHub e entrega o IPA sem assinatura (quem assina é o dono).
+name: iPhone
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ferramentas
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          # Esta versão é a que combina com o Xcode 26.6.
+          dotnet workload install ios --version 10.0.401
+      - name: Montar o IPA
+        run: |
+          dotnet publish ios/MinhaRede.iOS.csproj -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:BuildIpa=false -o saida
+          app=$(find ios/bin/Release/net10.0-ios/ios-arm64 -maxdepth 1 -name '*.app' | head -1)
+          mkdir -p ipa/Payload && cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qry ../MinhaRede-sem-assinatura.ipa Payload)
+          ls -lh MinhaRede-sem-assinatura.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: MinhaRede-sem-assinatura.ipa
+          if-no-files-found: error
+      - name: Testar no iPhone simulado
+        run: |
+          mkdir -p fotos
+          dotnet build ios/MinhaRede.iOS.csproj -c Debug -r iossimulator-arm64
+          app=$(find ios/bin/Debug/net10.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)
+          id=$(xcrun simctl list devices available | grep -m1 'iPhone 17 (' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$app"
+          # 1: sem a chave, tem que pedir
+          xcrun simctl launch "$id" br.minharede.app; sleep 20
+          xcrun simctl io "$id" screenshot fotos/1-sem-chave.png
+          xcrun simctl terminate "$id" br.minharede.app
+          # 2: com a chave, conversa com o PC de mentira e mostra a tela dele
+          dotnet build testes/pc_falso/pc_falso.csproj -o pcf
+          dotnet pcf/pc_falso.dll "$PWD/pc" > fotos/pc.txt 2>&1 &
+          sleep 5
+          dados="$(xcrun simctl get_app_container "$id" br.minharede.app data)/Library/Application Support/MinhaRede"
+          cp pc/sync.key "$dados/"; printf 127.0.0.1 > "$dados/sync-pc.txt"
+          xcrun simctl launch "$id" br.minharede.app; sleep 25
+          xcrun simctl io "$id" screenshot fotos/2-com-pc.png
+          touch "$dados/modo-escuro.txt"
+          xcrun simctl terminate "$id" br.minharede.app; xcrun simctl launch "$id" br.minharede.app; sleep 15
+          xcrun simctl io "$id" screenshot fotos/3-escuro.png
+          cp "$dados/erros.txt" fotos/ 2>/dev/null || true
+          cat fotos/pc.txt
+          grep -q 'conversou com o celular' fotos/pc.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos
+          path: fotos
+          if-no-files-found: ignore

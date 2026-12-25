@@ -13,6 +13,8 @@ App para Windows que mostra quem está conectado na rede de casa, de um jeito be
 - Modo escuro opcional, escolhido em cada aparelho.
 - Fica na área de notificação; opções para iniciar com o Windows e iniciar só como ícone.
 
+iPhone (em teste): `ios/` mostra no celular a tela do PC. O IPA sem assinatura sai da ação "iPhone" do GitHub.
+
 Feito em C# / .NET 10 com WinForms e WebView2.
 
 Compilar:
