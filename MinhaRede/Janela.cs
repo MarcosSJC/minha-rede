@@ -30,7 +30,7 @@ internal sealed class Janela : Form
     Directory.CreateDirectory (pasta);
     Text = "Minha Rede";
     Icon = new Icon (typeof (Janela).Assembly.GetManifestResourceStream ("MinhaRede.ico")!);
-    BackColor = _tela.DefaultBackgroundColor;
+    Pintar ();
     StartPosition = FormStartPosition.CenterScreen;
     AutoScaleMode = AutoScaleMode.Dpi;
     var e = DeviceDpi / 96.0;
@@ -107,7 +107,7 @@ internal sealed class Janela : Form
     w.NavigationStarting += (_, a) => { a.Cancel = abriu; abriu = true; };
     w.WebMessageReceived += (_, a) => Pedido (a.WebMessageAsJson);
     using var t = new StreamReader (typeof (Janela).Assembly.GetManifestResourceStream ("tela.html")!);
-    w.NavigateToString (t.ReadToEnd ().Replace ("__NONCE__", Guid.NewGuid ().ToString ("N")));
+    w.NavigateToString (Tema.Vestir (t.ReadToEnd (), _pasta).Replace ("__NONCE__", Guid.NewGuid ().ToString ("N")));
   }
 
   private void Atualizar ()
@@ -174,10 +174,18 @@ internal sealed class Janela : Form
       case "inicio":
         Gravar (T ("v") == "sim", Escondido () || !IniciaComWindows ());
         break;
+      case "escuro": Tema.Gravar (_pasta, T ("v") == "sim"); Pintar (); break;
       case "escondido":
         Gravar (true, T ("v") == "sim");
         break;
     }
+  }
+
+  /// <summary>Fundo da janela na cor do modo escolhido.</summary>
+  private void Pintar ()
+  {
+    var escuro = Tema.Escuro (_pasta);
+    BackColor = _tela.DefaultBackgroundColor = escuro ? Color.FromArgb (0x14, 0x19, 0x26) : Color.FromArgb (0xF3, 0xF7, 0xFC);
   }
 
   /// <summary>Com --bandeja, ao ligar o PC abre só o ícone na área de notificação, sem janela.</summary>

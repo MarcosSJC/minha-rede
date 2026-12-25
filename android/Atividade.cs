@@ -87,7 +87,7 @@ public sealed class Atividade : Activity
     var faixa = new View (this);
     faixa.SetBackgroundColor (Color.ParseColor ("#3700B3"));
     _tela = new WebView (this);
-    _tela.SetBackgroundColor (Color.ParseColor ("#F3F7FC"));
+    _tela.SetBackgroundColor (Color.ParseColor (Tema.Escuro (Pasta (this)) ? "#141926" : "#F3F7FC"));
     fundo.AddView (_tela, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
     fundo.AddView (faixa, new FrameLayout.LayoutParams (ViewGroup.LayoutParams.MatchParent, 0));
     fundo.SetOnApplyWindowInsetsListener (new Margens (faixa, _tela));
@@ -113,7 +113,7 @@ public sealed class Atividade : Activity
 
     using var t = new StreamReader (typeof (Atividade).Assembly.GetManifestResourceStream ("tela.html")!);
     var nonce = Guid.NewGuid ().ToString ("N");
-    var html = t.ReadToEnd ().Replace ("__NONCE__", nonce);
+    var html = Tema.Vestir (t.ReadToEnd (), Pasta (this)).Replace ("__NONCE__", nonce);
     // A tela foi feita para o WebView2 do Windows: aqui a conversa passa pela "Ponte".
     var ponte = $"<script nonce=\"{nonce}\">window.chrome={{webview:{{postMessage:o=>Ponte.manda(JSON.stringify(o)),addEventListener:(t,f)=>{{window.__recebe=d=>f({{data:d}})}}}}}};document.documentElement.classList.add('celular')</script>";
     var i = html.IndexOf ("<script nonce", StringComparison.Ordinal);
@@ -252,6 +252,10 @@ public sealed class Atividade : Activity
       case "roteador": v.TroqueiDeRoteador (); break;
       case "nomesRoteador": SenhaRoteador (); break;
       case "senhaDecos": SenhaDecos (); break;
+      case "escuro":
+        Tema.Gravar (Pasta (this), T ("v") == "sim");
+        _tela?.SetBackgroundColor (Color.ParseColor (T ("v") == "sim" ? "#141926" : "#F3F7FC"));
+        break;
     }
   }
 

@@ -21,7 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Mesmo código do app do PC: o que muda no celular está nos arquivos desta pasta. -->
-    <Compile Include="..\MinhaRede\Vigilante.cs;..\MinhaRede\Vigia.cs;..\MinhaRede\Decos.cs;..\MinhaRede\Roteador.cs;..\MinhaRede\Identificacao.cs;..\MinhaRede\Internet.cs;..\MinhaRede\Descoberta.cs;..\MinhaRede\Escuta.cs;..\MinhaRede\Copia.cs;..\MinhaRede\Sincronia.cs" Link="Comum\%(Filename)%(Extension)" />
+    <Compile Include="..\MinhaRede\Vigilante.cs;..\MinhaRede\Vigia.cs;..\MinhaRede\Decos.cs;..\MinhaRede\Roteador.cs;..\MinhaRede\Identificacao.cs;..\MinhaRede\Internet.cs;..\MinhaRede\Descoberta.cs;..\MinhaRede\Escuta.cs;..\MinhaRede\Copia.cs;..\MinhaRede\Sincronia.cs;..\MinhaRede\Tema.cs" Link="Comum\%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\MinhaRede\tela.html" LogicalName="tela.html" />
     <EmbeddedResource Include="..\MinhaRede\fabricantes.gz" LogicalName="fabricantes.gz" />
     <Reference Include="Mono.Android.Export" />
