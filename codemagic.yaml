@@ -1,0 +1,28 @@
+# Monta o IPA sem assinatura no Codemagic, para quando a fila de Macs do GitHub (.github/workflows/iphone.yml) está longa.
+# Só começa quando o dono manda: não há montagem automática.
+workflows:
+  iphone:
+    name: iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      # O par Xcode e .NET do iPhone tem que combinar.
+      xcode: 26.6
+      vars:
+        DOTNET_ROOT: $CM_BUILD_DIR/dotnet
+        DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    scripts:
+      - name: Ferramentas
+        script: |
+          curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+          bash dotnet-install.sh --version 10.0.401 --install-dir "$DOTNET_ROOT"
+          "$DOTNET_ROOT/dotnet" workload install ios --version 10.0.401
+      - name: Montar o IPA
+        script: |
+          "$DOTNET_ROOT/dotnet" publish ios/MinhaRede.iOS.csproj -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:BuildIpa=false -o saida
+          app=$(find ios/bin/Release/net10.0-ios/ios-arm64 -maxdepth 1 -name '*.app' | head -1)
+          mkdir -p ipa/Payload && cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qry ../MinhaRede-sem-assinatura.ipa Payload)
+          ls -lh MinhaRede-sem-assinatura.ipa
+    artifacts:
+      - MinhaRede-sem-assinatura.ipa
