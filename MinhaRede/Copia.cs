@@ -1,5 +1,5 @@
 using System.Text.Json;
-#if !ANDROID && !IOS
+#if !ANDROID
 using Microsoft.Win32;
 #endif
 
@@ -21,7 +21,7 @@ internal sealed class Copia (string? pasta)
   /// <summary>Só o OneDrive pessoal. O do trabalho nunca: são dados da família.</summary>
   internal static string? PastaPessoal ()
   {
-#if ANDROID || IOS
+#if ANDROID
     return null;
 #else
     using var k = Registry.CurrentUser.OpenSubKey (@"Software\Microsoft\OneDrive\Accounts\Personal");

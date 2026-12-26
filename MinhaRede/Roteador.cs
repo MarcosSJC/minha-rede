@@ -316,7 +316,7 @@ internal sealed partial class Roteador (string pasta)
   private static partial Regex UmMac ();
 }
 
-#if !ANDROID && !IOS
+#if !ANDROID
 /// <summary>Janela da senha. Fica fora da página para a senha não passar por ela.</summary>
 internal sealed class SenhaRoteador : Form
 {
